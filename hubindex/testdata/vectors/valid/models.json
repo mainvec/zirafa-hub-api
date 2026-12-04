@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-04T00:00:00Z",
+  "families": [
+    {
+      "id": "qwen3-8b",
+      "revision": 1,
+      "name": "Qwen 3 8B",
+      "description": "General-purpose 8B model with reasoning and tool calling",
+      "modality": "chat",
+      "architecture": "qwen3",
+      "parameterCountB": 8.2,
+      "contextLength": 32768,
+      "qualityTier": 4,
+      "qualityScore": 88,
+      "capabilities": [
+        "chat",
+        "reasoning",
+        "tools"
+      ],
+      "license": "Apache-2.0",
+      "kv": {
+        "layers": 36,
+        "kvHeads": 8,
+        "keyLength": 128,
+        "valueLength": 128
+      },
+      "variants": [
+        {
+          "id": "qwen3-8b",
+          "format": "gguf",
+          "quantization": "Q4_K_M",
+          "isDefault": true,
+          "hub": "hf",
+          "sourceRepo": "Qwen/Qwen3-8B-GGUF",
+          "revision": "0123456789abcdef0123456789abcdef01234567",
+          "filename": "Qwen3-8B-Q4_K_M.gguf",
+          "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/0123456789abcdef0123456789abcdef01234567/Qwen3-8B-Q4_K_M.gguf",
+          "sizeBytes": 5027784800,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    }
+  ]
+}

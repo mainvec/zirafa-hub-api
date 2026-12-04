@@ -1,0 +1,4 @@
+github.com/mainvec/mvep/runtime/go v0.13.1 h1:bz6n0M4zWOLeyJ8gQ1QIUSU7DZTKsUE6zs/Wk3Nhlc0=
+github.com/mainvec/mvep/runtime/go v0.13.1/go.mod h1:1A827NYS8WU94V1Rq5TXxLA5rvuyk+mpzzZesR7hP7M=
+github.com/mainvec/ugo v0.7.0 h1:XWj41fnq3BFQxG6/A1u3YmktFSKPtRr0Z5mofL9QSPM=
+github.com/mainvec/ugo v0.7.0/go.mod h1:BhAb3+DMHPa+EHwJ8ggV5BqTYijUUcMmLvQ9cyk/Gnk=

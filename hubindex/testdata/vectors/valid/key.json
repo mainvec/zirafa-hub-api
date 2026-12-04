@@ -1,0 +1,5 @@
+{
+  "keyId": "65b60673d6ed884b",
+  "note": "TEST-ONLY deterministic Ed25519 key (seed 0x01..0x20). Never trust in production.",
+  "publicKeyBase64": "ebVWLo/mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ="
+}

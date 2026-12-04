@@ -1,0 +1,551 @@
+{
+  "$id": "zirafa_hub",
+  "$schema": "https://spec.mainvec.com/mvepspec/0.2/schema/2026-01-15",
+  "name": "hub",
+  "namespace": "hubns",
+  "title": "Zirafa Hub Public API",
+  "version": "v0.1",
+  "gen_options": {
+    "go_package": "github.com/mainvec/zirafa-hub-api/hub/go;hub",
+    "go_api_package": "github.com/mainvec/zirafa-hub-api/hub/go/api;api",
+    "format": "plain",
+    "cli": "none"
+  },
+  "commandGroups": {
+    "index": {
+      "title": "Hub Index",
+      "desc": "Read and inspect the signed Zirafa Hub index"
+    },
+    "model": {
+      "title": "Models",
+      "desc": "Browse curated model families and variants in the Zirafa Hub catalogue"
+    }
+  },
+  "recordsDefs": {
+    "CollectionRef": {
+      "name": "CollectionRef",
+      "title": "Collection Reference",
+      "desc": "Hash-pinned pointer to a collection file in the signed hub index",
+      "fields": {
+        "kind": {
+          "fnum": 1,
+          "type": "string",
+          "title": "Kind",
+          "desc": "Collection kind: models, runtimes, or recipes"
+        },
+        "path": {
+          "fnum": 2,
+          "type": "string",
+          "title": "Path",
+          "desc": "Relative URL path under the index prefix (e.g. models.json)"
+        },
+        "sha256": {
+          "fnum": 3,
+          "type": "string",
+          "title": "SHA-256",
+          "desc": "Lowercase hex SHA-256 digest of the collection payload"
+        },
+        "sizeBytes": {
+          "fnum": 4,
+          "type": "int64",
+          "title": "Size (bytes)",
+          "desc": "Exact byte length of the collection payload"
+        },
+        "count": {
+          "fnum": 5,
+          "type": "int32",
+          "title": "Entry Count",
+          "desc": "Number of entries or model families in this collection"
+        }
+      }
+    },
+    "HubIndex": {
+      "name": "HubIndex",
+      "title": "Hub Index",
+      "desc": "Top-level signed manifest pinning every hub collection by SHA-256 and monotonic serial",
+      "fields": {
+        "schemaVersion": {
+          "fnum": 1,
+          "type": "int32",
+          "title": "Schema Version",
+          "desc": "Index schema version (currently 1)"
+        },
+        "serial": {
+          "fnum": 2,
+          "type": "int64",
+          "title": "Serial",
+          "desc": "Monotonically increasing publish counter for rollback protection"
+        },
+        "generatedAt": {
+          "fnum": 3,
+          "type": "string",
+          "title": "Generated At",
+          "desc": "RFC 3339 UTC timestamp when the index was built"
+        },
+        "collections": {
+          "fnum": 4,
+          "type": "recRef",
+          "$ref": "#/recordsDefs/CollectionRef",
+          "repeated": true,
+          "title": "Collections",
+          "desc": "Hash-pinned collections included in this index"
+        }
+      }
+    },
+    "Platform": {
+      "name": "Platform",
+      "title": "Platform Requirement",
+      "desc": "Target OS, architecture, and accelerator compatibility metadata for a hub entry",
+      "fields": {
+        "os": {
+          "fnum": 1,
+          "type": "string",
+          "title": "OS",
+          "desc": "Target operating system: darwin, linux, or windows"
+        },
+        "arch": {
+          "fnum": 2,
+          "type": "string",
+          "title": "Architecture",
+          "desc": "Target CPU architecture: arm64 or amd64"
+        },
+        "backend": {
+          "fnum": 3,
+          "type": "string",
+          "title": "Backend",
+          "desc": "Accelerator backend: metal, cuda, rocm, vulkan, sycl, or cpu"
+        },
+        "gpuVendor": {
+          "fnum": 4,
+          "type": "string",
+          "title": "GPU Vendor",
+          "desc": "Optional GPU vendor filter: apple, nvidia, amd, or intel"
+        },
+        "minRamBytes": {
+          "fnum": 5,
+          "type": "int64",
+          "title": "Minimum RAM (bytes)",
+          "desc": "Optional minimum host RAM required"
+        },
+        "minVramBytes": {
+          "fnum": 6,
+          "type": "int64",
+          "title": "Minimum VRAM (bytes)",
+          "desc": "Optional minimum GPU VRAM required"
+        }
+      }
+    },
+    "CollectionEntry": {
+      "name": "CollectionEntry",
+      "title": "Collection Entry",
+      "desc": "Hash-pinned metadata entry for lazy-fetched document collections (runtimes, recipes)",
+      "fields": {
+        "id": {
+          "fnum": 1,
+          "type": "string",
+          "title": "Entry ID",
+          "desc": "Stable entry identifier"
+        },
+        "revision": {
+          "fnum": 2,
+          "type": "int32",
+          "title": "Revision",
+          "desc": "Monotonic entry revision number"
+        },
+        "title": {
+          "fnum": 3,
+          "type": "string",
+          "title": "Title",
+          "desc": "Human-readable entry title"
+        },
+        "summary": {
+          "fnum": 4,
+          "type": "string",
+          "title": "Summary",
+          "desc": "Short description of the entry"
+        },
+        "platforms": {
+          "fnum": 5,
+          "type": "recRef",
+          "$ref": "#/recordsDefs/Platform",
+          "repeated": true,
+          "title": "Platforms",
+          "desc": "Supported platform rows for client-side filtering"
+        },
+        "minZirafaVersion": {
+          "fnum": 6,
+          "type": "string",
+          "title": "Min Zirafa Version",
+          "desc": "Minimum Zirafa semver required to consume this entry"
+        },
+        "document": {
+          "fnum": 7,
+          "type": "string",
+          "title": "Document Path",
+          "desc": "Relative path to the revision-immutable document"
+        },
+        "sha256": {
+          "fnum": 8,
+          "type": "string",
+          "title": "SHA-256",
+          "desc": "Lowercase hex SHA-256 digest of the document"
+        },
+        "sizeBytes": {
+          "fnum": 9,
+          "type": "int64",
+          "title": "Size (bytes)",
+          "desc": "Exact byte length of the document"
+        }
+      }
+    },
+    "Collection": {
+      "name": "Collection",
+      "title": "Hub Collection",
+      "desc": "List of lazy-fetched hash-pinned entries (used for runtimes and recipes)",
+      "fields": {
+        "schemaVersion": {
+          "fnum": 1,
+          "type": "int32",
+          "title": "Schema Version",
+          "desc": "Collection schema version (currently 1)"
+        },
+        "kind": {
+          "fnum": 2,
+          "type": "string",
+          "title": "Kind",
+          "desc": "Collection kind: runtimes or recipes"
+        },
+        "entries": {
+          "fnum": 3,
+          "type": "recRef",
+          "$ref": "#/recordsDefs/CollectionEntry",
+          "repeated": true,
+          "title": "Entries",
+          "desc": "Entries in this collection"
+        }
+      }
+    },
+    "KVGeometry": {
+      "name": "KVGeometry",
+      "title": "KV Cache Geometry",
+      "desc": "Attention geometry used to compute exact KV cache memory requirements before download",
+      "fields": {
+        "layers": {
+          "fnum": 1,
+          "type": "int64",
+          "title": "Layers",
+          "desc": "Number of transformer decoder layers"
+        },
+        "kvHeads": {
+          "fnum": 2,
+          "type": "int64",
+          "title": "KV Heads",
+          "desc": "Number of key-value attention heads"
+        },
+        "keyLength": {
+          "fnum": 3,
+          "type": "int64",
+          "title": "Key Head Dim",
+          "desc": "Per-head key dimension"
+        },
+        "valueLength": {
+          "fnum": 4,
+          "type": "int64",
+          "title": "Value Head Dim",
+          "desc": "Per-head value dimension"
+        }
+      }
+    },
+    "ModelPart": {
+      "name": "ModelPart",
+      "title": "Model File Part",
+      "desc": "Additional file required alongside a variant's primary weight file (shards, mmproj, config)",
+      "fields": {
+        "role": {
+          "fnum": 1,
+          "type": "string",
+          "title": "Role",
+          "desc": "File role: weights, mmproj, or config"
+        },
+        "filename": {
+          "fnum": 2,
+          "type": "string",
+          "title": "Filename",
+          "desc": "Local filename for this part"
+        },
+        "url": {
+          "fnum": 3,
+          "type": "string",
+          "title": "Download URL",
+          "desc": "Direct HTTPS download URL"
+        },
+        "sizeBytes": {
+          "fnum": 4,
+          "type": "int64",
+          "title": "Size (bytes)",
+          "desc": "Exact byte size of this file"
+        },
+        "sha256": {
+          "fnum": 5,
+          "type": "string",
+          "title": "SHA-256",
+          "desc": "Lowercase hex SHA-256 digest of this file"
+        }
+      }
+    },
+    "ModelVariant": {
+      "name": "ModelVariant",
+      "title": "Model Variant",
+      "desc": "Concrete downloadable build of a model family (format, quantization, exact size, and SHA-256)",
+      "fields": {
+        "id": {
+          "fnum": 1,
+          "type": "string",
+          "title": "Variant ID",
+          "desc": "Unique selectable model ID (e.g. qwen3-8b or qwen3-8b-mlx)"
+        },
+        "format": {
+          "fnum": 2,
+          "type": "string",
+          "title": "Format",
+          "desc": "Weight format: gguf or mlx"
+        },
+        "quantization": {
+          "fnum": 3,
+          "type": "string",
+          "title": "Quantization",
+          "desc": "Canonical quantization label (e.g. Q4_K_M, Q8_0, 4bit, 8bit)"
+        },
+        "isDefault": {
+          "fnum": 4,
+          "type": "boolean",
+          "title": "Default Variant",
+          "desc": "Whether this is the preferred default build for its format within the family"
+        },
+        "hub": {
+          "fnum": 5,
+          "type": "string",
+          "title": "Model Hub",
+          "desc": "Upstream model hub identifier (e.g. hf)"
+        },
+        "sourceRepo": {
+          "fnum": 6,
+          "type": "string",
+          "title": "Source Repository",
+          "desc": "Upstream hub repository ID (e.g. Qwen/Qwen3-8B-GGUF)"
+        },
+        "revision": {
+          "fnum": 7,
+          "type": "string",
+          "title": "Revision",
+          "desc": "Pinned upstream commit SHA"
+        },
+        "filename": {
+          "fnum": 8,
+          "type": "string",
+          "title": "Filename",
+          "desc": "Local filename for the primary weight file"
+        },
+        "url": {
+          "fnum": 9,
+          "type": "string",
+          "title": "Download URL",
+          "desc": "Direct HTTPS download URL for the primary file"
+        },
+        "sizeBytes": {
+          "fnum": 10,
+          "type": "int64",
+          "title": "Size (bytes)",
+          "desc": "Exact byte length of the primary file"
+        },
+        "sha256": {
+          "fnum": 11,
+          "type": "string",
+          "title": "SHA-256",
+          "desc": "Lowercase hex SHA-256 digest of the primary file"
+        },
+        "parts": {
+          "fnum": 12,
+          "type": "recRef",
+          "$ref": "#/recordsDefs/ModelPart",
+          "repeated": true,
+          "title": "Parts",
+          "desc": "Additional weight shards, mmproj, or config files required by this build"
+        }
+      }
+    },
+    "ModelFamily": {
+      "name": "ModelFamily",
+      "title": "Model Family",
+      "desc": "Curated LLM family with quality ranking, capability tags, KV geometry, and GGUF/MLX variants",
+      "fields": {
+        "id": {
+          "fnum": 1,
+          "type": "string",
+          "title": "Family ID",
+          "desc": "Stable family slug (e.g. qwen3-8b, gemma-3-12b)"
+        },
+        "revision": {
+          "fnum": 2,
+          "type": "int32",
+          "title": "Revision",
+          "desc": "Monotonic revision number for this family entry"
+        },
+        "name": {
+          "fnum": 3,
+          "type": "string",
+          "title": "Display Name",
+          "desc": "Human-readable model family name"
+        },
+        "description": {
+          "fnum": 4,
+          "type": "string",
+          "title": "Description",
+          "desc": "Short people-facing summary of strengths and ideal use cases"
+        },
+        "modality": {
+          "fnum": 5,
+          "type": "string",
+          "title": "Modality",
+          "desc": "Model modality: chat or embeddings"
+        },
+        "architecture": {
+          "fnum": 6,
+          "type": "string",
+          "title": "Architecture",
+          "desc": "Canonical model architecture (e.g. qwen3, gemma3, llama)"
+        },
+        "parameterCountB": {
+          "fnum": 7,
+          "type": "double",
+          "title": "Parameters (B)",
+          "desc": "Parameter count in billions"
+        },
+        "contextLength": {
+          "fnum": 8,
+          "type": "int32",
+          "title": "Context Length",
+          "desc": "Native maximum context window in tokens"
+        },
+        "qualityTier": {
+          "fnum": 9,
+          "type": "int32",
+          "title": "Quality Tier",
+          "desc": "Curated quality tier from 1 (tiny/fallback) to 5 (top-tier pick); primary ranking signal before size"
+        },
+        "qualityScore": {
+          "fnum": 10,
+          "type": "int32",
+          "title": "Quality Score",
+          "desc": "Optional 0-100 quality tie-breaker within a tier"
+        },
+        "capabilities": {
+          "fnum": 11,
+          "type": "string",
+          "repeated": true,
+          "title": "Capabilities",
+          "desc": "Capability tags: chat, coder, vision, reasoning, tools, embeddings"
+        },
+        "license": {
+          "fnum": 12,
+          "type": "string",
+          "title": "License",
+          "desc": "Model license identifier (e.g. Apache-2.0, MIT, Gemma)"
+        },
+        "runtimeNotes": {
+          "fnum": 13,
+          "type": "string",
+          "title": "Runtime Notes",
+          "desc": "Known-good serving hints for runtimes"
+        },
+        "kv": {
+          "fnum": 14,
+          "type": "recRef",
+          "$ref": "#/recordsDefs/KVGeometry",
+          "title": "KV Geometry",
+          "desc": "Attention geometry for exact pre-download memory estimation"
+        },
+        "variants": {
+          "fnum": 15,
+          "type": "recRef",
+          "$ref": "#/recordsDefs/ModelVariant",
+          "repeated": true,
+          "title": "Variants",
+          "desc": "Downloadable GGUF and MLX builds of this family"
+        }
+      }
+    },
+    "ModelCatalogue": {
+      "name": "ModelCatalogue",
+      "title": "Model Catalogue",
+      "desc": "Self-contained curated model catalogue served at /v1/models.json and pinned by hash in HubIndex",
+      "fields": {
+        "schemaVersion": {
+          "fnum": 1,
+          "type": "int32",
+          "title": "Schema Version",
+          "desc": "Catalogue schema version (currently 1)"
+        },
+        "generatedAt": {
+          "fnum": 2,
+          "type": "string",
+          "title": "Generated At",
+          "desc": "RFC 3339 UTC timestamp when this catalogue was built"
+        },
+        "families": {
+          "fnum": 3,
+          "type": "recRef",
+          "$ref": "#/recordsDefs/ModelFamily",
+          "repeated": true,
+          "title": "Model Families",
+          "desc": "Curated model families in this catalogue"
+        }
+      }
+    }
+  },
+  "commands": {
+    "GetHubIndexCmd": {
+      "title": "Get Hub Index",
+      "alias": "get",
+      "group": "index",
+      "desc": "Fetch the signed top-level hub index manifest",
+      "fields": {},
+      "resultFields": {
+        "index": {
+          "fnum": 1,
+          "type": "recRef",
+          "$ref": "#/recordsDefs/HubIndex",
+          "title": "Hub Index"
+        }
+      }
+    },
+    "ListHubModelsCmd": {
+      "title": "List Hub Models",
+      "alias": "list",
+      "group": "model",
+      "desc": "List curated model families from the Zirafa Hub catalogue",
+      "fields": {
+        "capability": {
+          "fnum": 1,
+          "type": "string",
+          "title": "Capability Filter",
+          "desc": "Optional capability tag filter (e.g. coder, vision, reasoning)"
+        },
+        "format": {
+          "fnum": 2,
+          "type": "string",
+          "title": "Format Filter",
+          "desc": "Optional weight format filter (gguf or mlx)"
+        }
+      },
+      "resultFields": {
+        "catalogue": {
+          "fnum": 1,
+          "type": "recRef",
+          "$ref": "#/recordsDefs/ModelCatalogue",
+          "title": "Model Catalogue"
+        }
+      }
+    }
+  }
+}

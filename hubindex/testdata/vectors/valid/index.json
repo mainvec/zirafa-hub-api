@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "serial": 1,
+  "generatedAt": "2026-12-04T00:00:00Z",
+  "collections": [
+    {
+      "kind": "models",
+      "path": "models.json",
+      "sha256": "7b01cba59b3559150397955ccce29c00bf4c9ee54067e9d365e78f34b9a45743",
+      "sizeBytes": 1260,
+      "count": 1
+    }
+  ]
+}
