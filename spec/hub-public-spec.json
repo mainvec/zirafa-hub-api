@@ -501,6 +501,328 @@
           "desc": "Curated model families in this catalogue"
         }
       }
+    },
+    "RecipeModelRef": {
+      "name": "RecipeModelRef",
+      "title": "Recipe Model Reference",
+      "desc": "Identifies the model family, variant, or upstream hub repository used by a recipe",
+      "fields": {
+        "familyId": {
+          "fnum": 1,
+          "type": "string",
+          "title": "Family ID",
+          "desc": "Optional Hub ModelFamily ID (e.g. qwen3-8b)"
+        },
+        "variantId": {
+          "fnum": 2,
+          "type": "string",
+          "title": "Variant ID",
+          "desc": "Optional Hub ModelVariant ID (e.g. qwen3-8b or qwen3-8b-mlx-4bit)"
+        },
+        "hub": {
+          "fnum": 3,
+          "type": "string",
+          "title": "Model Hub",
+          "desc": "Upstream model hub identifier (e.g. hf)"
+        },
+        "repo": {
+          "fnum": 4,
+          "type": "string",
+          "title": "Repository",
+          "desc": "Upstream repository ID (e.g. Qwen/Qwen3-8B-GGUF)"
+        },
+        "quantization": {
+          "fnum": 5,
+          "type": "string",
+          "title": "Quantization",
+          "desc": "Canonical quantization label (e.g. Q4_K_M, 4bit)"
+        },
+        "filename": {
+          "fnum": 6,
+          "type": "string",
+          "title": "Filename",
+          "desc": "Optional specific weight filename when needed"
+        }
+      }
+    },
+    "RecipeRuntimeRef": {
+      "name": "RecipeRuntimeRef",
+      "title": "Recipe Runtime Reference",
+      "desc": "Identifies the runtime definition and optional pinned version for a recipe",
+      "fields": {
+        "id": {
+          "fnum": 1,
+          "type": "string",
+          "title": "Runtime ID",
+          "desc": "Zirafa runtime identifier (e.g. llamacpp, mlx, splash, halogen)"
+        },
+        "minRevision": {
+          "fnum": 2,
+          "type": "int32",
+          "title": "Minimum Revision",
+          "desc": "Optional minimum Hub runtime definition revision required"
+        },
+        "version": {
+          "fnum": 3,
+          "type": "string",
+          "title": "Runtime Version",
+          "desc": "Optional recommended or pinned runtime version"
+        },
+        "backend": {
+          "fnum": 4,
+          "type": "string",
+          "title": "Backend",
+          "desc": "Optional preferred accelerator backend (metal, cuda, rocm, vulkan, sycl, cpu)"
+        }
+      }
+    },
+    "RecipeParam": {
+      "name": "RecipeParam",
+      "title": "Recipe Parameter",
+      "desc": "A tuned runtime parameter name/value pair applied when creating the server",
+      "fields": {
+        "name": {
+          "fnum": 1,
+          "type": "string",
+          "title": "Name",
+          "desc": "Runtime schema parameter name"
+        },
+        "value": {
+          "fnum": 2,
+          "type": "string",
+          "title": "Value",
+          "desc": "String-encoded parameter value"
+        }
+      }
+    },
+    "RecipeHardware": {
+      "name": "RecipeHardware",
+      "title": "Tested Hardware",
+      "desc": "Structured description of the physical machine on which a recipe was tested and measured",
+      "fields": {
+        "machineLabel": {
+          "fnum": 1,
+          "type": "string",
+          "title": "Machine Label",
+          "desc": "Human-readable hardware label (e.g. MacBook Pro M4 Max 128 GB)"
+        },
+        "os": {
+          "fnum": 2,
+          "type": "string",
+          "title": "OS",
+          "desc": "Operating system: darwin, linux, or windows"
+        },
+        "osVersion": {
+          "fnum": 3,
+          "type": "string",
+          "title": "OS Version",
+          "desc": "Optional OS version string (e.g. 26.4, Ubuntu 24.04)"
+        },
+        "arch": {
+          "fnum": 4,
+          "type": "string",
+          "title": "Architecture",
+          "desc": "CPU architecture: arm64 or amd64"
+        },
+        "cpu": {
+          "fnum": 5,
+          "type": "string",
+          "title": "CPU",
+          "desc": "Optional CPU model (e.g. Apple M4 Max, AMD Ryzen AI Max+ 395)"
+        },
+        "gpu": {
+          "fnum": 6,
+          "type": "string",
+          "title": "GPU",
+          "desc": "Optional GPU model (e.g. NVIDIA GeForce RTX 4090)"
+        },
+        "gpuVendor": {
+          "fnum": 7,
+          "type": "string",
+          "title": "GPU Vendor",
+          "desc": "GPU vendor: apple, nvidia, amd, or intel"
+        },
+        "backend": {
+          "fnum": 8,
+          "type": "string",
+          "title": "Backend",
+          "desc": "Accelerator backend used: metal, cuda, rocm, vulkan, sycl, or cpu"
+        },
+        "ramBytes": {
+          "fnum": 9,
+          "type": "int64",
+          "title": "RAM (bytes)",
+          "desc": "Total host RAM in bytes"
+        },
+        "vramBytes": {
+          "fnum": 10,
+          "type": "int64",
+          "title": "VRAM (bytes)",
+          "desc": "Discrete GPU VRAM in bytes (0 for unified memory)"
+        },
+        "unifiedMemory": {
+          "fnum": 11,
+          "type": "boolean",
+          "title": "Unified Memory",
+          "desc": "True when CPU and GPU share one unified memory pool"
+        }
+      }
+    },
+    "RecipeBenchmark": {
+      "name": "RecipeBenchmark",
+      "title": "Recipe Benchmark",
+      "desc": "Measured performance and memory footprint for a recipe on a specific tested machine",
+      "fields": {
+        "hardware": {
+          "fnum": 1,
+          "type": "recRef",
+          "$ref": "#/recordsDefs/RecipeHardware",
+          "title": "Hardware",
+          "desc": "Structured hardware specification of the tested machine"
+        },
+        "runtimeVersion": {
+          "fnum": 2,
+          "type": "string",
+          "title": "Runtime Version",
+          "desc": "Exact runtime version tested (e.g. b5120/metal, 1.7.3)"
+        },
+        "zirafaVersion": {
+          "fnum": 3,
+          "type": "string",
+          "title": "Zirafa Version",
+          "desc": "Zirafa version used when measuring (e.g. 0.1.1)"
+        },
+        "contextTokens": {
+          "fnum": 4,
+          "type": "int32",
+          "title": "Context Tokens",
+          "desc": "Context length configured during measurement"
+        },
+        "genTokensPerSecond": {
+          "fnum": 5,
+          "type": "double",
+          "title": "Generation tok/s",
+          "desc": "Measured token generation throughput"
+        },
+        "promptTokensPerSecond": {
+          "fnum": 6,
+          "type": "double",
+          "title": "Prompt tok/s",
+          "desc": "Optional measured prompt processing throughput"
+        },
+        "memoryBytes": {
+          "fnum": 7,
+          "type": "int64",
+          "title": "Memory Used (bytes)",
+          "desc": "Optional measured peak memory footprint in bytes"
+        },
+        "measuredAt": {
+          "fnum": 8,
+          "type": "string",
+          "title": "Measured At",
+          "desc": "ISO date or RFC 3339 timestamp when measured (e.g. 2026-12-07)"
+        },
+        "notes": {
+          "fnum": 9,
+          "type": "string",
+          "title": "Notes",
+          "desc": "Optional measurement notes"
+        }
+      }
+    },
+    "Recipe": {
+      "name": "Recipe",
+      "title": "Curated Hub Recipe",
+      "desc": "A verified, hardware-tested combination of model, runtime, and tuned settings",
+      "fields": {
+        "id": {
+          "fnum": 1,
+          "type": "string",
+          "title": "Recipe ID",
+          "desc": "Stable recipe slug matching catalogue/recipes/<id>.json"
+        },
+        "revision": {
+          "fnum": 2,
+          "type": "int32",
+          "title": "Revision",
+          "desc": "Monotonic revision number (>= 1)"
+        },
+        "title": {
+          "fnum": 3,
+          "type": "string",
+          "title": "Title",
+          "desc": "Human-readable recipe title"
+        },
+        "description": {
+          "fnum": 4,
+          "type": "string",
+          "title": "Description",
+          "desc": "Concise explanation of what this recipe is best for"
+        },
+        "modality": {
+          "fnum": 5,
+          "type": "string",
+          "title": "Modality",
+          "desc": "Primary modality: chat, vision, or embeddings (default chat)"
+        },
+        "tags": {
+          "fnum": 6,
+          "type": "string",
+          "repeated": true,
+          "title": "Tags",
+          "desc": "Use-case tags (e.g. chat, coding, reasoning, vision, fast)"
+        },
+        "model": {
+          "fnum": 7,
+          "type": "recRef",
+          "$ref": "#/recordsDefs/RecipeModelRef",
+          "title": "Model",
+          "desc": "Model reference used by this recipe"
+        },
+        "runtime": {
+          "fnum": 8,
+          "type": "recRef",
+          "$ref": "#/recordsDefs/RecipeRuntimeRef",
+          "title": "Runtime",
+          "desc": "Runtime reference used by this recipe"
+        },
+        "contextSize": {
+          "fnum": 9,
+          "type": "int32",
+          "title": "Context Size",
+          "desc": "Recommended context window in tokens (0 uses runtime default)"
+        },
+        "params": {
+          "fnum": 10,
+          "type": "recRef",
+          "$ref": "#/recordsDefs/RecipeParam",
+          "repeated": true,
+          "title": "Parameters",
+          "desc": "Tuned runtime parameters applied to the server"
+        },
+        "targets": {
+          "fnum": 11,
+          "type": "recRef",
+          "$ref": "#/recordsDefs/Platform",
+          "repeated": true,
+          "title": "Target Platforms",
+          "desc": "Minimum platform compatibility requirements for client-side filtering"
+        },
+        "benchmarks": {
+          "fnum": 12,
+          "type": "recRef",
+          "$ref": "#/recordsDefs/RecipeBenchmark",
+          "repeated": true,
+          "title": "Benchmarks",
+          "desc": "Verified performance measurements on specific tested hardware"
+        },
+        "notes": {
+          "fnum": 13,
+          "type": "string",
+          "title": "Notes",
+          "desc": "Optional usage or tuning notes for end users"
+        }
+      }
     }
   },
   "commands": {

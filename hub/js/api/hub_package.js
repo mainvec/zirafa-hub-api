@@ -39,6 +39,18 @@ export function instanceOf(compName) {
       return new hubns.ModelVariant();
     case 'Platform':
       return new hubns.Platform();
+    case 'Recipe':
+      return new hubns.Recipe();
+    case 'RecipeBenchmark':
+      return new hubns.RecipeBenchmark();
+    case 'RecipeHardware':
+      return new hubns.RecipeHardware();
+    case 'RecipeModelRef':
+      return new hubns.RecipeModelRef();
+    case 'RecipeParam':
+      return new hubns.RecipeParam();
+    case 'RecipeRuntimeRef':
+      return new hubns.RecipeRuntimeRef();
     case 'GetHubIndexCmd':
       return new hubns.GetHubIndexCmd();
     case 'GetHubIndexCmdResult':
@@ -90,6 +102,18 @@ export function verify(compName, message) {
       return hubns.ModelVariant.verify(message);
     case 'Platform':
       return hubns.Platform.verify(message);
+    case 'Recipe':
+      return hubns.Recipe.verify(message);
+    case 'RecipeBenchmark':
+      return hubns.RecipeBenchmark.verify(message);
+    case 'RecipeHardware':
+      return hubns.RecipeHardware.verify(message);
+    case 'RecipeModelRef':
+      return hubns.RecipeModelRef.verify(message);
+    case 'RecipeParam':
+      return hubns.RecipeParam.verify(message);
+    case 'RecipeRuntimeRef':
+      return hubns.RecipeRuntimeRef.verify(message);
     case 'GetHubIndexCmd':
       return hubns.GetHubIndexCmd.verify(message);
     case 'GetHubIndexCmdResult':
@@ -131,6 +155,18 @@ export function fromObject(compName, obj) {
       return hubns.ModelVariant.fromObject(obj);
     case 'Platform':
       return hubns.Platform.fromObject(obj);
+    case 'Recipe':
+      return hubns.Recipe.fromObject(obj);
+    case 'RecipeBenchmark':
+      return hubns.RecipeBenchmark.fromObject(obj);
+    case 'RecipeHardware':
+      return hubns.RecipeHardware.fromObject(obj);
+    case 'RecipeModelRef':
+      return hubns.RecipeModelRef.fromObject(obj);
+    case 'RecipeParam':
+      return hubns.RecipeParam.fromObject(obj);
+    case 'RecipeRuntimeRef':
+      return hubns.RecipeRuntimeRef.fromObject(obj);
     case 'GetHubIndexCmd':
       return hubns.GetHubIndexCmd.fromObject(obj);
     case 'GetHubIndexCmdResult':

@@ -1165,6 +1165,739 @@ export const hubns = (() => {
   };
 
   /**
+   * Recipe is a record type
+   * A verified, hardware-tested combination of model, runtime, and tuned settings
+   */
+  ns.Recipe = class Recipe {
+    static _typeName = 'Recipe';
+
+    /**
+     * @param {Object} [data] - Initial data to populate the record
+     */
+    constructor(data = {}) {
+      /** @type {string} */
+      this.id = data.id ?? '';
+      /** @type {number} */
+      this.revision = data.revision ?? 0;
+      /** @type {string} */
+      this.title = data.title ?? '';
+      /** @type {string} */
+      this.description = data.description ?? '';
+      /** @type {string} */
+      this.modality = data.modality ?? '';
+      /** @type {Array.<string>} */
+      this.tags = data.tags ?? [];
+      /** @type {RecipeModelRef} */
+      this.model = data.model ?? null;
+      /** @type {RecipeRuntimeRef} */
+      this.runtime = data.runtime ?? null;
+      /** @type {number} */
+      this.contextSize = data.contextSize ?? 0;
+      /** @type {Array.<RecipeParam>} */
+      this.params = data.params ?? [];
+      /** @type {Array.<Platform>} */
+      this.targets = data.targets ?? [];
+      /** @type {Array.<RecipeBenchmark>} */
+      this.benchmarks = data.benchmarks ?? [];
+      /** @type {string} */
+      this.notes = data.notes ?? '';
+    }
+
+    /**
+     * Verifies a Recipe message
+     * @param {Object} message - Plain object to verify
+     * @returns {string|null} `null` if valid, otherwise error message
+     */
+    static verify(message) {
+      if (typeof message !== 'object' || message === null)
+        return 'object expected';
+      if (message.id != null && Object.prototype.hasOwnProperty.call(message, 'id'))
+        if (typeof message.id !== 'string')
+          return 'id: string expected';
+      if (message.revision != null && Object.prototype.hasOwnProperty.call(message, 'revision'))
+        if (typeof message.revision !== 'number')
+          return 'revision: number expected';
+      if (message.title != null && Object.prototype.hasOwnProperty.call(message, 'title'))
+        if (typeof message.title !== 'string')
+          return 'title: string expected';
+      if (message.description != null && Object.prototype.hasOwnProperty.call(message, 'description'))
+        if (typeof message.description !== 'string')
+          return 'description: string expected';
+      if (message.modality != null && Object.prototype.hasOwnProperty.call(message, 'modality'))
+        if (typeof message.modality !== 'string')
+          return 'modality: string expected';
+      if (message.tags != null && Object.prototype.hasOwnProperty.call(message, 'tags')) {
+        if (!Array.isArray(message.tags))
+          return 'tags: array expected';
+      }
+      if (message.model != null && Object.prototype.hasOwnProperty.call(message, 'model')) {
+        const err = ns.RecipeModelRef.verify(message.model);
+        if (err) return 'model: ' + err;
+      }
+      if (message.runtime != null && Object.prototype.hasOwnProperty.call(message, 'runtime')) {
+        const err = ns.RecipeRuntimeRef.verify(message.runtime);
+        if (err) return 'runtime: ' + err;
+      }
+      if (message.contextSize != null && Object.prototype.hasOwnProperty.call(message, 'contextSize'))
+        if (typeof message.contextSize !== 'number')
+          return 'contextSize: number expected';
+      if (message.params != null && Object.prototype.hasOwnProperty.call(message, 'params')) {
+        if (!Array.isArray(message.params))
+          return 'params: array expected';
+        for (let i = 0; i < message.params.length; ++i) {
+          const err = ns.RecipeParam.verify(message.params[i]);
+          if (err) return 'params.' + i + ': ' + err;
+        }
+      }
+      if (message.targets != null && Object.prototype.hasOwnProperty.call(message, 'targets')) {
+        if (!Array.isArray(message.targets))
+          return 'targets: array expected';
+        for (let i = 0; i < message.targets.length; ++i) {
+          const err = ns.Platform.verify(message.targets[i]);
+          if (err) return 'targets.' + i + ': ' + err;
+        }
+      }
+      if (message.benchmarks != null && Object.prototype.hasOwnProperty.call(message, 'benchmarks')) {
+        if (!Array.isArray(message.benchmarks))
+          return 'benchmarks: array expected';
+        for (let i = 0; i < message.benchmarks.length; ++i) {
+          const err = ns.RecipeBenchmark.verify(message.benchmarks[i]);
+          if (err) return 'benchmarks.' + i + ': ' + err;
+        }
+      }
+      if (message.notes != null && Object.prototype.hasOwnProperty.call(message, 'notes'))
+        if (typeof message.notes !== 'string')
+          return 'notes: string expected';
+      return null;
+    }
+
+    /**
+     * Creates a Recipe from a plain object. Also converts values to their respective internal types.
+     * @param {Object} obj - Plain object to convert
+     * @returns {Recipe}
+     */
+    static fromObject(obj) {
+      if (obj instanceof ns.Recipe)
+        return obj;
+      if (!obj) return new ns.Recipe();
+      const instance = new ns.Recipe();
+      if (obj.id != null)
+        instance.id = String(obj.id);
+      if (obj.revision != null)
+        instance.revision = Number(obj.revision);
+      if (obj.title != null)
+        instance.title = String(obj.title);
+      if (obj.description != null)
+        instance.description = String(obj.description);
+      if (obj.modality != null)
+        instance.modality = String(obj.modality);
+      if (obj.tags) {
+        if (!Array.isArray(obj.tags))
+          throw TypeError('.Recipe.tags: array expected');
+        instance.tags = [...obj.tags];
+      }
+      if (obj.model != null)
+        instance.model = ns.RecipeModelRef.fromObject(obj.model);
+      if (obj.runtime != null)
+        instance.runtime = ns.RecipeRuntimeRef.fromObject(obj.runtime);
+      if (obj.contextSize != null)
+        instance.contextSize = Number(obj.contextSize);
+      if (obj.params) {
+        if (!Array.isArray(obj.params))
+          throw TypeError('.Recipe.params: array expected');
+        instance.params = obj.params.map(item => ns.RecipeParam.fromObject(item));
+      }
+      if (obj.targets) {
+        if (!Array.isArray(obj.targets))
+          throw TypeError('.Recipe.targets: array expected');
+        instance.targets = obj.targets.map(item => ns.Platform.fromObject(item));
+      }
+      if (obj.benchmarks) {
+        if (!Array.isArray(obj.benchmarks))
+          throw TypeError('.Recipe.benchmarks: array expected');
+        instance.benchmarks = obj.benchmarks.map(item => ns.RecipeBenchmark.fromObject(item));
+      }
+      if (obj.notes != null)
+        instance.notes = String(obj.notes);
+      return instance;
+    }
+
+    /**
+     * Converts a Recipe to a plain object
+     * @param {Recipe} message - The message to convert
+     * @returns {Object}
+     */
+    static toObject(message) {
+      if (!message) return {};
+      return {
+        id: message.id,
+        revision: message.revision,
+        title: message.title,
+        description: message.description,
+        modality: message.modality,
+        tags: message.tags ?? [],
+        model: message.model ? ns.RecipeModelRef.toObject(message.model) : null,
+        runtime: message.runtime ? ns.RecipeRuntimeRef.toObject(message.runtime) : null,
+        contextSize: message.contextSize,
+        params: message.params ? message.params.map(item => ns.RecipeParam.toObject(item)) : [],
+        targets: message.targets ? message.targets.map(item => ns.Platform.toObject(item)) : [],
+        benchmarks: message.benchmarks ? message.benchmarks.map(item => ns.RecipeBenchmark.toObject(item)) : [],
+        notes: message.notes,
+      };
+    }
+
+    /**
+     * Converts to JSON string
+     * @returns {string}
+     */
+    toJSON() {
+      return ns.Recipe.toObject(this);
+    }
+  };
+
+  /**
+   * RecipeBenchmark is a record type
+   * Measured performance and memory footprint for a recipe on a specific tested machine
+   */
+  ns.RecipeBenchmark = class RecipeBenchmark {
+    static _typeName = 'RecipeBenchmark';
+
+    /**
+     * @param {Object} [data] - Initial data to populate the record
+     */
+    constructor(data = {}) {
+      /** @type {RecipeHardware} */
+      this.hardware = data.hardware ?? null;
+      /** @type {string} */
+      this.runtimeVersion = data.runtimeVersion ?? '';
+      /** @type {string} */
+      this.zirafaVersion = data.zirafaVersion ?? '';
+      /** @type {number} */
+      this.contextTokens = data.contextTokens ?? 0;
+      /** @type {number} */
+      this.genTokensPerSecond = data.genTokensPerSecond ?? 0;
+      /** @type {number} */
+      this.promptTokensPerSecond = data.promptTokensPerSecond ?? 0;
+      /** @type {number} */
+      this.memoryBytes = data.memoryBytes ?? 0;
+      /** @type {string} */
+      this.measuredAt = data.measuredAt ?? '';
+      /** @type {string} */
+      this.notes = data.notes ?? '';
+    }
+
+    /**
+     * Verifies a RecipeBenchmark message
+     * @param {Object} message - Plain object to verify
+     * @returns {string|null} `null` if valid, otherwise error message
+     */
+    static verify(message) {
+      if (typeof message !== 'object' || message === null)
+        return 'object expected';
+      if (message.hardware != null && Object.prototype.hasOwnProperty.call(message, 'hardware')) {
+        const err = ns.RecipeHardware.verify(message.hardware);
+        if (err) return 'hardware: ' + err;
+      }
+      if (message.runtimeVersion != null && Object.prototype.hasOwnProperty.call(message, 'runtimeVersion'))
+        if (typeof message.runtimeVersion !== 'string')
+          return 'runtimeVersion: string expected';
+      if (message.zirafaVersion != null && Object.prototype.hasOwnProperty.call(message, 'zirafaVersion'))
+        if (typeof message.zirafaVersion !== 'string')
+          return 'zirafaVersion: string expected';
+      if (message.contextTokens != null && Object.prototype.hasOwnProperty.call(message, 'contextTokens'))
+        if (typeof message.contextTokens !== 'number')
+          return 'contextTokens: number expected';
+      if (message.genTokensPerSecond != null && Object.prototype.hasOwnProperty.call(message, 'genTokensPerSecond'))
+        if (typeof message.genTokensPerSecond !== 'number')
+          return 'genTokensPerSecond: number expected';
+      if (message.promptTokensPerSecond != null && Object.prototype.hasOwnProperty.call(message, 'promptTokensPerSecond'))
+        if (typeof message.promptTokensPerSecond !== 'number')
+          return 'promptTokensPerSecond: number expected';
+      if (message.memoryBytes != null && Object.prototype.hasOwnProperty.call(message, 'memoryBytes'))
+        if (typeof message.memoryBytes !== 'number')
+          return 'memoryBytes: number expected';
+      if (message.measuredAt != null && Object.prototype.hasOwnProperty.call(message, 'measuredAt'))
+        if (typeof message.measuredAt !== 'string')
+          return 'measuredAt: string expected';
+      if (message.notes != null && Object.prototype.hasOwnProperty.call(message, 'notes'))
+        if (typeof message.notes !== 'string')
+          return 'notes: string expected';
+      return null;
+    }
+
+    /**
+     * Creates a RecipeBenchmark from a plain object. Also converts values to their respective internal types.
+     * @param {Object} obj - Plain object to convert
+     * @returns {RecipeBenchmark}
+     */
+    static fromObject(obj) {
+      if (obj instanceof ns.RecipeBenchmark)
+        return obj;
+      if (!obj) return new ns.RecipeBenchmark();
+      const instance = new ns.RecipeBenchmark();
+      if (obj.hardware != null)
+        instance.hardware = ns.RecipeHardware.fromObject(obj.hardware);
+      if (obj.runtimeVersion != null)
+        instance.runtimeVersion = String(obj.runtimeVersion);
+      if (obj.zirafaVersion != null)
+        instance.zirafaVersion = String(obj.zirafaVersion);
+      if (obj.contextTokens != null)
+        instance.contextTokens = Number(obj.contextTokens);
+      if (obj.genTokensPerSecond != null)
+        instance.genTokensPerSecond = Number(obj.genTokensPerSecond);
+      if (obj.promptTokensPerSecond != null)
+        instance.promptTokensPerSecond = Number(obj.promptTokensPerSecond);
+      if (obj.memoryBytes != null)
+        instance.memoryBytes = Number(obj.memoryBytes);
+      if (obj.measuredAt != null)
+        instance.measuredAt = String(obj.measuredAt);
+      if (obj.notes != null)
+        instance.notes = String(obj.notes);
+      return instance;
+    }
+
+    /**
+     * Converts a RecipeBenchmark to a plain object
+     * @param {RecipeBenchmark} message - The message to convert
+     * @returns {Object}
+     */
+    static toObject(message) {
+      if (!message) return {};
+      return {
+        hardware: message.hardware ? ns.RecipeHardware.toObject(message.hardware) : null,
+        runtimeVersion: message.runtimeVersion,
+        zirafaVersion: message.zirafaVersion,
+        contextTokens: message.contextTokens,
+        genTokensPerSecond: message.genTokensPerSecond,
+        promptTokensPerSecond: message.promptTokensPerSecond,
+        memoryBytes: message.memoryBytes,
+        measuredAt: message.measuredAt,
+        notes: message.notes,
+      };
+    }
+
+    /**
+     * Converts to JSON string
+     * @returns {string}
+     */
+    toJSON() {
+      return ns.RecipeBenchmark.toObject(this);
+    }
+  };
+
+  /**
+   * RecipeHardware is a record type
+   * Structured description of the physical machine on which a recipe was tested and measured
+   */
+  ns.RecipeHardware = class RecipeHardware {
+    static _typeName = 'RecipeHardware';
+
+    /**
+     * @param {Object} [data] - Initial data to populate the record
+     */
+    constructor(data = {}) {
+      /** @type {string} */
+      this.machineLabel = data.machineLabel ?? '';
+      /** @type {string} */
+      this.os = data.os ?? '';
+      /** @type {string} */
+      this.osVersion = data.osVersion ?? '';
+      /** @type {string} */
+      this.arch = data.arch ?? '';
+      /** @type {string} */
+      this.cpu = data.cpu ?? '';
+      /** @type {string} */
+      this.gpu = data.gpu ?? '';
+      /** @type {string} */
+      this.gpuVendor = data.gpuVendor ?? '';
+      /** @type {string} */
+      this.backend = data.backend ?? '';
+      /** @type {number} */
+      this.ramBytes = data.ramBytes ?? 0;
+      /** @type {number} */
+      this.vramBytes = data.vramBytes ?? 0;
+      /** @type {boolean} */
+      this.unifiedMemory = data.unifiedMemory ?? false;
+    }
+
+    /**
+     * Verifies a RecipeHardware message
+     * @param {Object} message - Plain object to verify
+     * @returns {string|null} `null` if valid, otherwise error message
+     */
+    static verify(message) {
+      if (typeof message !== 'object' || message === null)
+        return 'object expected';
+      if (message.machineLabel != null && Object.prototype.hasOwnProperty.call(message, 'machineLabel'))
+        if (typeof message.machineLabel !== 'string')
+          return 'machineLabel: string expected';
+      if (message.os != null && Object.prototype.hasOwnProperty.call(message, 'os'))
+        if (typeof message.os !== 'string')
+          return 'os: string expected';
+      if (message.osVersion != null && Object.prototype.hasOwnProperty.call(message, 'osVersion'))
+        if (typeof message.osVersion !== 'string')
+          return 'osVersion: string expected';
+      if (message.arch != null && Object.prototype.hasOwnProperty.call(message, 'arch'))
+        if (typeof message.arch !== 'string')
+          return 'arch: string expected';
+      if (message.cpu != null && Object.prototype.hasOwnProperty.call(message, 'cpu'))
+        if (typeof message.cpu !== 'string')
+          return 'cpu: string expected';
+      if (message.gpu != null && Object.prototype.hasOwnProperty.call(message, 'gpu'))
+        if (typeof message.gpu !== 'string')
+          return 'gpu: string expected';
+      if (message.gpuVendor != null && Object.prototype.hasOwnProperty.call(message, 'gpuVendor'))
+        if (typeof message.gpuVendor !== 'string')
+          return 'gpuVendor: string expected';
+      if (message.backend != null && Object.prototype.hasOwnProperty.call(message, 'backend'))
+        if (typeof message.backend !== 'string')
+          return 'backend: string expected';
+      if (message.ramBytes != null && Object.prototype.hasOwnProperty.call(message, 'ramBytes'))
+        if (typeof message.ramBytes !== 'number')
+          return 'ramBytes: number expected';
+      if (message.vramBytes != null && Object.prototype.hasOwnProperty.call(message, 'vramBytes'))
+        if (typeof message.vramBytes !== 'number')
+          return 'vramBytes: number expected';
+      if (message.unifiedMemory != null && Object.prototype.hasOwnProperty.call(message, 'unifiedMemory'))
+        if (typeof message.unifiedMemory !== 'boolean')
+          return 'unifiedMemory: boolean expected';
+      return null;
+    }
+
+    /**
+     * Creates a RecipeHardware from a plain object. Also converts values to their respective internal types.
+     * @param {Object} obj - Plain object to convert
+     * @returns {RecipeHardware}
+     */
+    static fromObject(obj) {
+      if (obj instanceof ns.RecipeHardware)
+        return obj;
+      if (!obj) return new ns.RecipeHardware();
+      const instance = new ns.RecipeHardware();
+      if (obj.machineLabel != null)
+        instance.machineLabel = String(obj.machineLabel);
+      if (obj.os != null)
+        instance.os = String(obj.os);
+      if (obj.osVersion != null)
+        instance.osVersion = String(obj.osVersion);
+      if (obj.arch != null)
+        instance.arch = String(obj.arch);
+      if (obj.cpu != null)
+        instance.cpu = String(obj.cpu);
+      if (obj.gpu != null)
+        instance.gpu = String(obj.gpu);
+      if (obj.gpuVendor != null)
+        instance.gpuVendor = String(obj.gpuVendor);
+      if (obj.backend != null)
+        instance.backend = String(obj.backend);
+      if (obj.ramBytes != null)
+        instance.ramBytes = Number(obj.ramBytes);
+      if (obj.vramBytes != null)
+        instance.vramBytes = Number(obj.vramBytes);
+      if (obj.unifiedMemory != null)
+        instance.unifiedMemory = Boolean(obj.unifiedMemory);
+      return instance;
+    }
+
+    /**
+     * Converts a RecipeHardware to a plain object
+     * @param {RecipeHardware} message - The message to convert
+     * @returns {Object}
+     */
+    static toObject(message) {
+      if (!message) return {};
+      return {
+        machineLabel: message.machineLabel,
+        os: message.os,
+        osVersion: message.osVersion,
+        arch: message.arch,
+        cpu: message.cpu,
+        gpu: message.gpu,
+        gpuVendor: message.gpuVendor,
+        backend: message.backend,
+        ramBytes: message.ramBytes,
+        vramBytes: message.vramBytes,
+        unifiedMemory: message.unifiedMemory,
+      };
+    }
+
+    /**
+     * Converts to JSON string
+     * @returns {string}
+     */
+    toJSON() {
+      return ns.RecipeHardware.toObject(this);
+    }
+  };
+
+  /**
+   * RecipeModelRef is a record type
+   * Identifies the model family, variant, or upstream hub repository used by a recipe
+   */
+  ns.RecipeModelRef = class RecipeModelRef {
+    static _typeName = 'RecipeModelRef';
+
+    /**
+     * @param {Object} [data] - Initial data to populate the record
+     */
+    constructor(data = {}) {
+      /** @type {string} */
+      this.familyId = data.familyId ?? '';
+      /** @type {string} */
+      this.variantId = data.variantId ?? '';
+      /** @type {string} */
+      this.hub = data.hub ?? '';
+      /** @type {string} */
+      this.repo = data.repo ?? '';
+      /** @type {string} */
+      this.quantization = data.quantization ?? '';
+      /** @type {string} */
+      this.filename = data.filename ?? '';
+    }
+
+    /**
+     * Verifies a RecipeModelRef message
+     * @param {Object} message - Plain object to verify
+     * @returns {string|null} `null` if valid, otherwise error message
+     */
+    static verify(message) {
+      if (typeof message !== 'object' || message === null)
+        return 'object expected';
+      if (message.familyId != null && Object.prototype.hasOwnProperty.call(message, 'familyId'))
+        if (typeof message.familyId !== 'string')
+          return 'familyId: string expected';
+      if (message.variantId != null && Object.prototype.hasOwnProperty.call(message, 'variantId'))
+        if (typeof message.variantId !== 'string')
+          return 'variantId: string expected';
+      if (message.hub != null && Object.prototype.hasOwnProperty.call(message, 'hub'))
+        if (typeof message.hub !== 'string')
+          return 'hub: string expected';
+      if (message.repo != null && Object.prototype.hasOwnProperty.call(message, 'repo'))
+        if (typeof message.repo !== 'string')
+          return 'repo: string expected';
+      if (message.quantization != null && Object.prototype.hasOwnProperty.call(message, 'quantization'))
+        if (typeof message.quantization !== 'string')
+          return 'quantization: string expected';
+      if (message.filename != null && Object.prototype.hasOwnProperty.call(message, 'filename'))
+        if (typeof message.filename !== 'string')
+          return 'filename: string expected';
+      return null;
+    }
+
+    /**
+     * Creates a RecipeModelRef from a plain object. Also converts values to their respective internal types.
+     * @param {Object} obj - Plain object to convert
+     * @returns {RecipeModelRef}
+     */
+    static fromObject(obj) {
+      if (obj instanceof ns.RecipeModelRef)
+        return obj;
+      if (!obj) return new ns.RecipeModelRef();
+      const instance = new ns.RecipeModelRef();
+      if (obj.familyId != null)
+        instance.familyId = String(obj.familyId);
+      if (obj.variantId != null)
+        instance.variantId = String(obj.variantId);
+      if (obj.hub != null)
+        instance.hub = String(obj.hub);
+      if (obj.repo != null)
+        instance.repo = String(obj.repo);
+      if (obj.quantization != null)
+        instance.quantization = String(obj.quantization);
+      if (obj.filename != null)
+        instance.filename = String(obj.filename);
+      return instance;
+    }
+
+    /**
+     * Converts a RecipeModelRef to a plain object
+     * @param {RecipeModelRef} message - The message to convert
+     * @returns {Object}
+     */
+    static toObject(message) {
+      if (!message) return {};
+      return {
+        familyId: message.familyId,
+        variantId: message.variantId,
+        hub: message.hub,
+        repo: message.repo,
+        quantization: message.quantization,
+        filename: message.filename,
+      };
+    }
+
+    /**
+     * Converts to JSON string
+     * @returns {string}
+     */
+    toJSON() {
+      return ns.RecipeModelRef.toObject(this);
+    }
+  };
+
+  /**
+   * RecipeParam is a record type
+   * A tuned runtime parameter name/value pair applied when creating the server
+   */
+  ns.RecipeParam = class RecipeParam {
+    static _typeName = 'RecipeParam';
+
+    /**
+     * @param {Object} [data] - Initial data to populate the record
+     */
+    constructor(data = {}) {
+      /** @type {string} */
+      this.name = data.name ?? '';
+      /** @type {string} */
+      this.value = data.value ?? '';
+    }
+
+    /**
+     * Verifies a RecipeParam message
+     * @param {Object} message - Plain object to verify
+     * @returns {string|null} `null` if valid, otherwise error message
+     */
+    static verify(message) {
+      if (typeof message !== 'object' || message === null)
+        return 'object expected';
+      if (message.name != null && Object.prototype.hasOwnProperty.call(message, 'name'))
+        if (typeof message.name !== 'string')
+          return 'name: string expected';
+      if (message.value != null && Object.prototype.hasOwnProperty.call(message, 'value'))
+        if (typeof message.value !== 'string')
+          return 'value: string expected';
+      return null;
+    }
+
+    /**
+     * Creates a RecipeParam from a plain object. Also converts values to their respective internal types.
+     * @param {Object} obj - Plain object to convert
+     * @returns {RecipeParam}
+     */
+    static fromObject(obj) {
+      if (obj instanceof ns.RecipeParam)
+        return obj;
+      if (!obj) return new ns.RecipeParam();
+      const instance = new ns.RecipeParam();
+      if (obj.name != null)
+        instance.name = String(obj.name);
+      if (obj.value != null)
+        instance.value = String(obj.value);
+      return instance;
+    }
+
+    /**
+     * Converts a RecipeParam to a plain object
+     * @param {RecipeParam} message - The message to convert
+     * @returns {Object}
+     */
+    static toObject(message) {
+      if (!message) return {};
+      return {
+        name: message.name,
+        value: message.value,
+      };
+    }
+
+    /**
+     * Converts to JSON string
+     * @returns {string}
+     */
+    toJSON() {
+      return ns.RecipeParam.toObject(this);
+    }
+  };
+
+  /**
+   * RecipeRuntimeRef is a record type
+   * Identifies the runtime definition and optional pinned version for a recipe
+   */
+  ns.RecipeRuntimeRef = class RecipeRuntimeRef {
+    static _typeName = 'RecipeRuntimeRef';
+
+    /**
+     * @param {Object} [data] - Initial data to populate the record
+     */
+    constructor(data = {}) {
+      /** @type {string} */
+      this.id = data.id ?? '';
+      /** @type {number} */
+      this.minRevision = data.minRevision ?? 0;
+      /** @type {string} */
+      this.version = data.version ?? '';
+      /** @type {string} */
+      this.backend = data.backend ?? '';
+    }
+
+    /**
+     * Verifies a RecipeRuntimeRef message
+     * @param {Object} message - Plain object to verify
+     * @returns {string|null} `null` if valid, otherwise error message
+     */
+    static verify(message) {
+      if (typeof message !== 'object' || message === null)
+        return 'object expected';
+      if (message.id != null && Object.prototype.hasOwnProperty.call(message, 'id'))
+        if (typeof message.id !== 'string')
+          return 'id: string expected';
+      if (message.minRevision != null && Object.prototype.hasOwnProperty.call(message, 'minRevision'))
+        if (typeof message.minRevision !== 'number')
+          return 'minRevision: number expected';
+      if (message.version != null && Object.prototype.hasOwnProperty.call(message, 'version'))
+        if (typeof message.version !== 'string')
+          return 'version: string expected';
+      if (message.backend != null && Object.prototype.hasOwnProperty.call(message, 'backend'))
+        if (typeof message.backend !== 'string')
+          return 'backend: string expected';
+      return null;
+    }
+
+    /**
+     * Creates a RecipeRuntimeRef from a plain object. Also converts values to their respective internal types.
+     * @param {Object} obj - Plain object to convert
+     * @returns {RecipeRuntimeRef}
+     */
+    static fromObject(obj) {
+      if (obj instanceof ns.RecipeRuntimeRef)
+        return obj;
+      if (!obj) return new ns.RecipeRuntimeRef();
+      const instance = new ns.RecipeRuntimeRef();
+      if (obj.id != null)
+        instance.id = String(obj.id);
+      if (obj.minRevision != null)
+        instance.minRevision = Number(obj.minRevision);
+      if (obj.version != null)
+        instance.version = String(obj.version);
+      if (obj.backend != null)
+        instance.backend = String(obj.backend);
+      return instance;
+    }
+
+    /**
+     * Converts a RecipeRuntimeRef to a plain object
+     * @param {RecipeRuntimeRef} message - The message to convert
+     * @returns {Object}
+     */
+    static toObject(message) {
+      if (!message) return {};
+      return {
+        id: message.id,
+        minRevision: message.minRevision,
+        version: message.version,
+        backend: message.backend,
+      };
+    }
+
+    /**
+     * Converts to JSON string
+     * @returns {string}
+     */
+    toJSON() {
+      return ns.RecipeRuntimeRef.toObject(this);
+    }
+  };
+
+  /**
    * GetHubIndexCmd is a command request
    * Fetch the signed top-level hub index manifest
    */

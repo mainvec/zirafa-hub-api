@@ -299,6 +299,192 @@ export declare namespace hubns {
     public toJSON(): string;
   }
 
+  /** Properties of a Recipe. */
+  export interface IRecipe {
+    id?: string;
+    revision?: number;
+    title?: string;
+    description?: string;
+    modality?: string;
+    tags?: string[];
+    model?: RecipeModelRef | null;
+    runtime?: RecipeRuntimeRef | null;
+    contextSize?: number;
+    params?: RecipeParam[];
+    targets?: Platform[];
+    benchmarks?: RecipeBenchmark[];
+    notes?: string;
+  }
+
+  /** Recipe record type.
+   * A verified, hardware-tested combination of model, runtime, and tuned settings
+   */
+  export class Recipe implements IRecipe {
+    static readonly _typeName: string;
+    constructor(properties?: IRecipe);
+    public id?: string;
+    public revision?: number;
+    public title?: string;
+    public description?: string;
+    public modality?: string;
+    public tags?: string[];
+    public model?: RecipeModelRef | null;
+    public runtime?: RecipeRuntimeRef | null;
+    public contextSize?: number;
+    public params?: RecipeParam[];
+    public targets?: Platform[];
+    public benchmarks?: RecipeBenchmark[];
+    public notes?: string;
+    public static verify(message: { [k: string]: any }): string | null;
+    public static fromObject(object: { [k: string]: any }): Recipe;
+    public static toObject(message: Recipe): { [k: string]: any };
+    public toJSON(): string;
+  }
+
+  /** Properties of a RecipeBenchmark. */
+  export interface IRecipeBenchmark {
+    hardware?: RecipeHardware | null;
+    runtimeVersion?: string;
+    zirafaVersion?: string;
+    contextTokens?: number;
+    genTokensPerSecond?: number;
+    promptTokensPerSecond?: number;
+    memoryBytes?: number;
+    measuredAt?: string;
+    notes?: string;
+  }
+
+  /** RecipeBenchmark record type.
+   * Measured performance and memory footprint for a recipe on a specific tested machine
+   */
+  export class RecipeBenchmark implements IRecipeBenchmark {
+    static readonly _typeName: string;
+    constructor(properties?: IRecipeBenchmark);
+    public hardware?: RecipeHardware | null;
+    public runtimeVersion?: string;
+    public zirafaVersion?: string;
+    public contextTokens?: number;
+    public genTokensPerSecond?: number;
+    public promptTokensPerSecond?: number;
+    public memoryBytes?: number;
+    public measuredAt?: string;
+    public notes?: string;
+    public static verify(message: { [k: string]: any }): string | null;
+    public static fromObject(object: { [k: string]: any }): RecipeBenchmark;
+    public static toObject(message: RecipeBenchmark): { [k: string]: any };
+    public toJSON(): string;
+  }
+
+  /** Properties of a RecipeHardware. */
+  export interface IRecipeHardware {
+    machineLabel?: string;
+    os?: string;
+    osVersion?: string;
+    arch?: string;
+    cpu?: string;
+    gpu?: string;
+    gpuVendor?: string;
+    backend?: string;
+    ramBytes?: number;
+    vramBytes?: number;
+    unifiedMemory?: boolean;
+  }
+
+  /** RecipeHardware record type.
+   * Structured description of the physical machine on which a recipe was tested and measured
+   */
+  export class RecipeHardware implements IRecipeHardware {
+    static readonly _typeName: string;
+    constructor(properties?: IRecipeHardware);
+    public machineLabel?: string;
+    public os?: string;
+    public osVersion?: string;
+    public arch?: string;
+    public cpu?: string;
+    public gpu?: string;
+    public gpuVendor?: string;
+    public backend?: string;
+    public ramBytes?: number;
+    public vramBytes?: number;
+    public unifiedMemory?: boolean;
+    public static verify(message: { [k: string]: any }): string | null;
+    public static fromObject(object: { [k: string]: any }): RecipeHardware;
+    public static toObject(message: RecipeHardware): { [k: string]: any };
+    public toJSON(): string;
+  }
+
+  /** Properties of a RecipeModelRef. */
+  export interface IRecipeModelRef {
+    familyId?: string;
+    variantId?: string;
+    hub?: string;
+    repo?: string;
+    quantization?: string;
+    filename?: string;
+  }
+
+  /** RecipeModelRef record type.
+   * Identifies the model family, variant, or upstream hub repository used by a recipe
+   */
+  export class RecipeModelRef implements IRecipeModelRef {
+    static readonly _typeName: string;
+    constructor(properties?: IRecipeModelRef);
+    public familyId?: string;
+    public variantId?: string;
+    public hub?: string;
+    public repo?: string;
+    public quantization?: string;
+    public filename?: string;
+    public static verify(message: { [k: string]: any }): string | null;
+    public static fromObject(object: { [k: string]: any }): RecipeModelRef;
+    public static toObject(message: RecipeModelRef): { [k: string]: any };
+    public toJSON(): string;
+  }
+
+  /** Properties of a RecipeParam. */
+  export interface IRecipeParam {
+    name?: string;
+    value?: string;
+  }
+
+  /** RecipeParam record type.
+   * A tuned runtime parameter name/value pair applied when creating the server
+   */
+  export class RecipeParam implements IRecipeParam {
+    static readonly _typeName: string;
+    constructor(properties?: IRecipeParam);
+    public name?: string;
+    public value?: string;
+    public static verify(message: { [k: string]: any }): string | null;
+    public static fromObject(object: { [k: string]: any }): RecipeParam;
+    public static toObject(message: RecipeParam): { [k: string]: any };
+    public toJSON(): string;
+  }
+
+  /** Properties of a RecipeRuntimeRef. */
+  export interface IRecipeRuntimeRef {
+    id?: string;
+    minRevision?: number;
+    version?: string;
+    backend?: string;
+  }
+
+  /** RecipeRuntimeRef record type.
+   * Identifies the runtime definition and optional pinned version for a recipe
+   */
+  export class RecipeRuntimeRef implements IRecipeRuntimeRef {
+    static readonly _typeName: string;
+    constructor(properties?: IRecipeRuntimeRef);
+    public id?: string;
+    public minRevision?: number;
+    public version?: string;
+    public backend?: string;
+    public static verify(message: { [k: string]: any }): string | null;
+    public static fromObject(object: { [k: string]: any }): RecipeRuntimeRef;
+    public static toObject(message: RecipeRuntimeRef): { [k: string]: any };
+    public toJSON(): string;
+  }
+
   /** Properties of a GetHubIndexCmd. */
   export interface IGetHubIndexCmd {
   }

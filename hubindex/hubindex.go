@@ -238,6 +238,98 @@ func VerifyDocument(entry *api.CollectionEntry, docBytes []byte) error {
 	return nil
 }
 
+// VerifyRecipeDocument verifies a recipe document against its verified CollectionEntry,
+// strictly decodes it, checks ID/revision agreement, and validates all required fields
+// including targets and structured tested-hardware benchmarks.
+func VerifyRecipeDocument(entry *api.CollectionEntry, docBytes []byte) (*api.Recipe, error) {
+	if err := VerifyDocument(entry, docBytes); err != nil {
+		return nil, err
+	}
+	var rec api.Recipe
+	if err := decodeStrictJSON(docBytes, &rec); err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrInvalidSchema, err)
+	}
+	if err := ValidateRecipe(&rec); err != nil {
+		return nil, err
+	}
+	if rec.Id != entry.Id {
+		return nil, fmt.Errorf("%w: recipe id %q does not match collection entry id %q", ErrInvalidSchema, rec.Id, entry.Id)
+	}
+	if entry.Revision > 0 && rec.Revision != entry.Revision {
+		return nil, fmt.Errorf("%w: recipe revision %d does not match collection entry revision %d", ErrInvalidSchema, rec.Revision, entry.Revision)
+	}
+	return &rec, nil
+}
+
+// ValidateRecipe checks structural and semantic invariants of a curated Hub Recipe.
+func ValidateRecipe(rec *api.Recipe) error {
+	if rec == nil {
+		return fmt.Errorf("%w: nil recipe", ErrInvalidSchema)
+	}
+	if strings.TrimSpace(rec.Id) == "" {
+		return fmt.Errorf("%w: recipe missing id", ErrInvalidSchema)
+	}
+	if rec.Revision <= 0 {
+		return fmt.Errorf("%w: recipe %q revision must be > 0", ErrInvalidSchema, rec.Id)
+	}
+	if strings.TrimSpace(rec.Title) == "" {
+		return fmt.Errorf("%w: recipe %q missing title", ErrInvalidSchema, rec.Id)
+	}
+	if strings.TrimSpace(rec.Description) == "" {
+		return fmt.Errorf("%w: recipe %q missing description", ErrInvalidSchema, rec.Id)
+	}
+	if rec.Modality != "" && rec.Modality != "chat" && rec.Modality != "vision" && rec.Modality != "embeddings" {
+		return fmt.Errorf("%w: recipe %q unsupported modality %q", ErrInvalidSchema, rec.Id, rec.Modality)
+	}
+	if rec.Model == nil {
+		return fmt.Errorf("%w: recipe %q missing model reference", ErrInvalidSchema, rec.Id)
+	}
+	if strings.TrimSpace(rec.Model.VariantId) == "" && strings.TrimSpace(rec.Model.Repo) == "" {
+		return fmt.Errorf("%w: recipe %q model must specify variantId or repo", ErrInvalidSchema, rec.Id)
+	}
+	if rec.Runtime == nil || strings.TrimSpace(rec.Runtime.Id) == "" {
+		return fmt.Errorf("%w: recipe %q missing runtime.id", ErrInvalidSchema, rec.Id)
+	}
+	if rec.ContextSize < 0 {
+		return fmt.Errorf("%w: recipe %q negative contextSize", ErrInvalidSchema, rec.Id)
+	}
+	for i, p := range rec.Params {
+		if p == nil || strings.TrimSpace(p.Name) == "" {
+			return fmt.Errorf("%w: recipe %q param %d missing name", ErrInvalidSchema, rec.Id, i)
+		}
+	}
+	if len(rec.Targets) == 0 {
+		return fmt.Errorf("%w: recipe %q must specify at least one target platform", ErrInvalidSchema, rec.Id)
+	}
+	for i, t := range rec.Targets {
+		if t == nil || strings.TrimSpace(t.Os) == "" || strings.TrimSpace(t.Arch) == "" || strings.TrimSpace(t.Backend) == "" {
+			return fmt.Errorf("%w: recipe %q target %d missing os, arch, or backend", ErrInvalidSchema, rec.Id, i)
+		}
+	}
+	if len(rec.Benchmarks) == 0 {
+		return fmt.Errorf("%w: recipe %q must include at least one tested-hardware benchmark", ErrInvalidSchema, rec.Id)
+	}
+	for i, b := range rec.Benchmarks {
+		if b == nil || b.Hardware == nil {
+			return fmt.Errorf("%w: recipe %q benchmark %d missing hardware", ErrInvalidSchema, rec.Id, i)
+		}
+		hw := b.Hardware
+		if strings.TrimSpace(hw.MachineLabel) == "" || strings.TrimSpace(hw.Os) == "" || strings.TrimSpace(hw.Arch) == "" || strings.TrimSpace(hw.Backend) == "" {
+			return fmt.Errorf("%w: recipe %q benchmark %d hardware missing machineLabel, os, arch, or backend", ErrInvalidSchema, rec.Id, i)
+		}
+		if hw.RamBytes <= 0 {
+			return fmt.Errorf("%w: recipe %q benchmark %d hardware ramBytes must be > 0", ErrInvalidSchema, rec.Id, i)
+		}
+		if strings.TrimSpace(b.RuntimeVersion) == "" || strings.TrimSpace(b.MeasuredAt) == "" {
+			return fmt.Errorf("%w: recipe %q benchmark %d missing runtimeVersion or measuredAt", ErrInvalidSchema, rec.Id, i)
+		}
+		if b.GenTokensPerSecond <= 0 {
+			return fmt.Errorf("%w: recipe %q benchmark %d genTokensPerSecond must be > 0", ErrInvalidSchema, rec.Id, i)
+		}
+	}
+	return nil
+}
+
 // Compatible reports whether currentVersion satisfies minVersion using SemVer ordering.
 // Empty minVersion or non-release development versions ("", "dev", "devel") are always compatible.
 func Compatible(minVersion, currentVersion string) bool {

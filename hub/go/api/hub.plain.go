@@ -966,6 +966,660 @@ func (x *Platform) SetMinVramBytes(v int64) {
 	x.MinVramBytes = v
 }
 
+// Recipe is a record type
+type Recipe struct {
+	Id          string             `json:"id,omitempty" cbor:"id,omitempty" mvep:"1,id"`
+	Revision    int32              `json:"revision,omitempty" cbor:"revision,omitempty" mvep:"2,revision"`
+	Title       string             `json:"title,omitempty" cbor:"title,omitempty" mvep:"3,title"`
+	Description string             `json:"description,omitempty" cbor:"description,omitempty" mvep:"4,description"`
+	Modality    string             `json:"modality,omitempty" cbor:"modality,omitempty" mvep:"5,modality"`
+	Tags        []string           `json:"tags,omitempty" cbor:"tags,omitempty" mvep:"6,tags"`
+	Model       *RecipeModelRef    `json:"model,omitempty" cbor:"model,omitempty" mvep:"7,model"`
+	Runtime     *RecipeRuntimeRef  `json:"runtime,omitempty" cbor:"runtime,omitempty" mvep:"8,runtime"`
+	ContextSize int32              `json:"contextSize,omitempty" cbor:"contextSize,omitempty" mvep:"9,contextSize"`
+	Params      []*RecipeParam     `json:"params,omitempty" cbor:"params,omitempty" mvep:"10,params"`
+	Targets     []*Platform        `json:"targets,omitempty" cbor:"targets,omitempty" mvep:"11,targets"`
+	Benchmarks  []*RecipeBenchmark `json:"benchmarks,omitempty" cbor:"benchmarks,omitempty" mvep:"12,benchmarks"`
+	Notes       string             `json:"notes,omitempty" cbor:"notes,omitempty" mvep:"13,notes"`
+}
+
+// GetId returns the id field value
+func (x *Recipe) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+// SetId sets the id field value
+func (x *Recipe) SetId(v string) {
+	x.Id = v
+}
+
+// GetRevision returns the revision field value
+func (x *Recipe) GetRevision() int32 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+// SetRevision sets the revision field value
+func (x *Recipe) SetRevision(v int32) {
+	x.Revision = v
+}
+
+// GetTitle returns the title field value
+func (x *Recipe) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+// SetTitle sets the title field value
+func (x *Recipe) SetTitle(v string) {
+	x.Title = v
+}
+
+// GetDescription returns the description field value
+func (x *Recipe) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+// SetDescription sets the description field value
+func (x *Recipe) SetDescription(v string) {
+	x.Description = v
+}
+
+// GetModality returns the modality field value
+func (x *Recipe) GetModality() string {
+	if x != nil {
+		return x.Modality
+	}
+	return ""
+}
+
+// SetModality sets the modality field value
+func (x *Recipe) SetModality(v string) {
+	x.Modality = v
+}
+
+// GetTags returns the tags field value
+func (x *Recipe) GetTags() []string {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
+}
+
+// SetTags sets the tags field value
+func (x *Recipe) SetTags(v []string) {
+	x.Tags = v
+}
+
+// GetModel returns the model field value
+func (x *Recipe) GetModel() *RecipeModelRef {
+	if x != nil {
+		return x.Model
+	}
+	return nil
+}
+
+// SetModel sets the model field value
+func (x *Recipe) SetModel(v *RecipeModelRef) {
+	x.Model = v
+}
+
+// GetRuntime returns the runtime field value
+func (x *Recipe) GetRuntime() *RecipeRuntimeRef {
+	if x != nil {
+		return x.Runtime
+	}
+	return nil
+}
+
+// SetRuntime sets the runtime field value
+func (x *Recipe) SetRuntime(v *RecipeRuntimeRef) {
+	x.Runtime = v
+}
+
+// GetContextSize returns the contextSize field value
+func (x *Recipe) GetContextSize() int32 {
+	if x != nil {
+		return x.ContextSize
+	}
+	return 0
+}
+
+// SetContextSize sets the contextSize field value
+func (x *Recipe) SetContextSize(v int32) {
+	x.ContextSize = v
+}
+
+// GetParams returns the params field value
+func (x *Recipe) GetParams() []*RecipeParam {
+	if x != nil {
+		return x.Params
+	}
+	return nil
+}
+
+// SetParams sets the params field value
+func (x *Recipe) SetParams(v []*RecipeParam) {
+	x.Params = v
+}
+
+// GetTargets returns the targets field value
+func (x *Recipe) GetTargets() []*Platform {
+	if x != nil {
+		return x.Targets
+	}
+	return nil
+}
+
+// SetTargets sets the targets field value
+func (x *Recipe) SetTargets(v []*Platform) {
+	x.Targets = v
+}
+
+// GetBenchmarks returns the benchmarks field value
+func (x *Recipe) GetBenchmarks() []*RecipeBenchmark {
+	if x != nil {
+		return x.Benchmarks
+	}
+	return nil
+}
+
+// SetBenchmarks sets the benchmarks field value
+func (x *Recipe) SetBenchmarks(v []*RecipeBenchmark) {
+	x.Benchmarks = v
+}
+
+// GetNotes returns the notes field value
+func (x *Recipe) GetNotes() string {
+	if x != nil {
+		return x.Notes
+	}
+	return ""
+}
+
+// SetNotes sets the notes field value
+func (x *Recipe) SetNotes(v string) {
+	x.Notes = v
+}
+
+// RecipeBenchmark is a record type
+type RecipeBenchmark struct {
+	Hardware              *RecipeHardware `json:"hardware,omitempty" cbor:"hardware,omitempty" mvep:"1,hardware"`
+	RuntimeVersion        string          `json:"runtimeVersion,omitempty" cbor:"runtimeVersion,omitempty" mvep:"2,runtimeVersion"`
+	ZirafaVersion         string          `json:"zirafaVersion,omitempty" cbor:"zirafaVersion,omitempty" mvep:"3,zirafaVersion"`
+	ContextTokens         int32           `json:"contextTokens,omitempty" cbor:"contextTokens,omitempty" mvep:"4,contextTokens"`
+	GenTokensPerSecond    float64         `json:"genTokensPerSecond,omitempty" cbor:"genTokensPerSecond,omitempty" mvep:"5,genTokensPerSecond"`
+	PromptTokensPerSecond float64         `json:"promptTokensPerSecond,omitempty" cbor:"promptTokensPerSecond,omitempty" mvep:"6,promptTokensPerSecond"`
+	MemoryBytes           int64           `json:"memoryBytes,omitempty" cbor:"memoryBytes,omitempty" mvep:"7,memoryBytes"`
+	MeasuredAt            string          `json:"measuredAt,omitempty" cbor:"measuredAt,omitempty" mvep:"8,measuredAt"`
+	Notes                 string          `json:"notes,omitempty" cbor:"notes,omitempty" mvep:"9,notes"`
+}
+
+// GetHardware returns the hardware field value
+func (x *RecipeBenchmark) GetHardware() *RecipeHardware {
+	if x != nil {
+		return x.Hardware
+	}
+	return nil
+}
+
+// SetHardware sets the hardware field value
+func (x *RecipeBenchmark) SetHardware(v *RecipeHardware) {
+	x.Hardware = v
+}
+
+// GetRuntimeVersion returns the runtimeVersion field value
+func (x *RecipeBenchmark) GetRuntimeVersion() string {
+	if x != nil {
+		return x.RuntimeVersion
+	}
+	return ""
+}
+
+// SetRuntimeVersion sets the runtimeVersion field value
+func (x *RecipeBenchmark) SetRuntimeVersion(v string) {
+	x.RuntimeVersion = v
+}
+
+// GetZirafaVersion returns the zirafaVersion field value
+func (x *RecipeBenchmark) GetZirafaVersion() string {
+	if x != nil {
+		return x.ZirafaVersion
+	}
+	return ""
+}
+
+// SetZirafaVersion sets the zirafaVersion field value
+func (x *RecipeBenchmark) SetZirafaVersion(v string) {
+	x.ZirafaVersion = v
+}
+
+// GetContextTokens returns the contextTokens field value
+func (x *RecipeBenchmark) GetContextTokens() int32 {
+	if x != nil {
+		return x.ContextTokens
+	}
+	return 0
+}
+
+// SetContextTokens sets the contextTokens field value
+func (x *RecipeBenchmark) SetContextTokens(v int32) {
+	x.ContextTokens = v
+}
+
+// GetGenTokensPerSecond returns the genTokensPerSecond field value
+func (x *RecipeBenchmark) GetGenTokensPerSecond() float64 {
+	if x != nil {
+		return x.GenTokensPerSecond
+	}
+	return 0.0
+}
+
+// SetGenTokensPerSecond sets the genTokensPerSecond field value
+func (x *RecipeBenchmark) SetGenTokensPerSecond(v float64) {
+	x.GenTokensPerSecond = v
+}
+
+// GetPromptTokensPerSecond returns the promptTokensPerSecond field value
+func (x *RecipeBenchmark) GetPromptTokensPerSecond() float64 {
+	if x != nil {
+		return x.PromptTokensPerSecond
+	}
+	return 0.0
+}
+
+// SetPromptTokensPerSecond sets the promptTokensPerSecond field value
+func (x *RecipeBenchmark) SetPromptTokensPerSecond(v float64) {
+	x.PromptTokensPerSecond = v
+}
+
+// GetMemoryBytes returns the memoryBytes field value
+func (x *RecipeBenchmark) GetMemoryBytes() int64 {
+	if x != nil {
+		return x.MemoryBytes
+	}
+	return 0
+}
+
+// SetMemoryBytes sets the memoryBytes field value
+func (x *RecipeBenchmark) SetMemoryBytes(v int64) {
+	x.MemoryBytes = v
+}
+
+// GetMeasuredAt returns the measuredAt field value
+func (x *RecipeBenchmark) GetMeasuredAt() string {
+	if x != nil {
+		return x.MeasuredAt
+	}
+	return ""
+}
+
+// SetMeasuredAt sets the measuredAt field value
+func (x *RecipeBenchmark) SetMeasuredAt(v string) {
+	x.MeasuredAt = v
+}
+
+// GetNotes returns the notes field value
+func (x *RecipeBenchmark) GetNotes() string {
+	if x != nil {
+		return x.Notes
+	}
+	return ""
+}
+
+// SetNotes sets the notes field value
+func (x *RecipeBenchmark) SetNotes(v string) {
+	x.Notes = v
+}
+
+// RecipeHardware is a record type
+type RecipeHardware struct {
+	MachineLabel  string `json:"machineLabel,omitempty" cbor:"machineLabel,omitempty" mvep:"1,machineLabel"`
+	Os            string `json:"os,omitempty" cbor:"os,omitempty" mvep:"2,os"`
+	OsVersion     string `json:"osVersion,omitempty" cbor:"osVersion,omitempty" mvep:"3,osVersion"`
+	Arch          string `json:"arch,omitempty" cbor:"arch,omitempty" mvep:"4,arch"`
+	Cpu           string `json:"cpu,omitempty" cbor:"cpu,omitempty" mvep:"5,cpu"`
+	Gpu           string `json:"gpu,omitempty" cbor:"gpu,omitempty" mvep:"6,gpu"`
+	GpuVendor     string `json:"gpuVendor,omitempty" cbor:"gpuVendor,omitempty" mvep:"7,gpuVendor"`
+	Backend       string `json:"backend,omitempty" cbor:"backend,omitempty" mvep:"8,backend"`
+	RamBytes      int64  `json:"ramBytes,omitempty" cbor:"ramBytes,omitempty" mvep:"9,ramBytes"`
+	VramBytes     int64  `json:"vramBytes,omitempty" cbor:"vramBytes,omitempty" mvep:"10,vramBytes"`
+	UnifiedMemory bool   `json:"unifiedMemory,omitempty" cbor:"unifiedMemory,omitempty" mvep:"11,unifiedMemory"`
+}
+
+// GetMachineLabel returns the machineLabel field value
+func (x *RecipeHardware) GetMachineLabel() string {
+	if x != nil {
+		return x.MachineLabel
+	}
+	return ""
+}
+
+// SetMachineLabel sets the machineLabel field value
+func (x *RecipeHardware) SetMachineLabel(v string) {
+	x.MachineLabel = v
+}
+
+// GetOs returns the os field value
+func (x *RecipeHardware) GetOs() string {
+	if x != nil {
+		return x.Os
+	}
+	return ""
+}
+
+// SetOs sets the os field value
+func (x *RecipeHardware) SetOs(v string) {
+	x.Os = v
+}
+
+// GetOsVersion returns the osVersion field value
+func (x *RecipeHardware) GetOsVersion() string {
+	if x != nil {
+		return x.OsVersion
+	}
+	return ""
+}
+
+// SetOsVersion sets the osVersion field value
+func (x *RecipeHardware) SetOsVersion(v string) {
+	x.OsVersion = v
+}
+
+// GetArch returns the arch field value
+func (x *RecipeHardware) GetArch() string {
+	if x != nil {
+		return x.Arch
+	}
+	return ""
+}
+
+// SetArch sets the arch field value
+func (x *RecipeHardware) SetArch(v string) {
+	x.Arch = v
+}
+
+// GetCpu returns the cpu field value
+func (x *RecipeHardware) GetCpu() string {
+	if x != nil {
+		return x.Cpu
+	}
+	return ""
+}
+
+// SetCpu sets the cpu field value
+func (x *RecipeHardware) SetCpu(v string) {
+	x.Cpu = v
+}
+
+// GetGpu returns the gpu field value
+func (x *RecipeHardware) GetGpu() string {
+	if x != nil {
+		return x.Gpu
+	}
+	return ""
+}
+
+// SetGpu sets the gpu field value
+func (x *RecipeHardware) SetGpu(v string) {
+	x.Gpu = v
+}
+
+// GetGpuVendor returns the gpuVendor field value
+func (x *RecipeHardware) GetGpuVendor() string {
+	if x != nil {
+		return x.GpuVendor
+	}
+	return ""
+}
+
+// SetGpuVendor sets the gpuVendor field value
+func (x *RecipeHardware) SetGpuVendor(v string) {
+	x.GpuVendor = v
+}
+
+// GetBackend returns the backend field value
+func (x *RecipeHardware) GetBackend() string {
+	if x != nil {
+		return x.Backend
+	}
+	return ""
+}
+
+// SetBackend sets the backend field value
+func (x *RecipeHardware) SetBackend(v string) {
+	x.Backend = v
+}
+
+// GetRamBytes returns the ramBytes field value
+func (x *RecipeHardware) GetRamBytes() int64 {
+	if x != nil {
+		return x.RamBytes
+	}
+	return 0
+}
+
+// SetRamBytes sets the ramBytes field value
+func (x *RecipeHardware) SetRamBytes(v int64) {
+	x.RamBytes = v
+}
+
+// GetVramBytes returns the vramBytes field value
+func (x *RecipeHardware) GetVramBytes() int64 {
+	if x != nil {
+		return x.VramBytes
+	}
+	return 0
+}
+
+// SetVramBytes sets the vramBytes field value
+func (x *RecipeHardware) SetVramBytes(v int64) {
+	x.VramBytes = v
+}
+
+// GetUnifiedMemory returns the unifiedMemory field value
+func (x *RecipeHardware) GetUnifiedMemory() bool {
+	if x != nil {
+		return x.UnifiedMemory
+	}
+	return false
+}
+
+// SetUnifiedMemory sets the unifiedMemory field value
+func (x *RecipeHardware) SetUnifiedMemory(v bool) {
+	x.UnifiedMemory = v
+}
+
+// RecipeModelRef is a record type
+type RecipeModelRef struct {
+	FamilyId     string `json:"familyId,omitempty" cbor:"familyId,omitempty" mvep:"1,familyId"`
+	VariantId    string `json:"variantId,omitempty" cbor:"variantId,omitempty" mvep:"2,variantId"`
+	Hub          string `json:"hub,omitempty" cbor:"hub,omitempty" mvep:"3,hub"`
+	Repo         string `json:"repo,omitempty" cbor:"repo,omitempty" mvep:"4,repo"`
+	Quantization string `json:"quantization,omitempty" cbor:"quantization,omitempty" mvep:"5,quantization"`
+	Filename     string `json:"filename,omitempty" cbor:"filename,omitempty" mvep:"6,filename"`
+}
+
+// GetFamilyId returns the familyId field value
+func (x *RecipeModelRef) GetFamilyId() string {
+	if x != nil {
+		return x.FamilyId
+	}
+	return ""
+}
+
+// SetFamilyId sets the familyId field value
+func (x *RecipeModelRef) SetFamilyId(v string) {
+	x.FamilyId = v
+}
+
+// GetVariantId returns the variantId field value
+func (x *RecipeModelRef) GetVariantId() string {
+	if x != nil {
+		return x.VariantId
+	}
+	return ""
+}
+
+// SetVariantId sets the variantId field value
+func (x *RecipeModelRef) SetVariantId(v string) {
+	x.VariantId = v
+}
+
+// GetHub returns the hub field value
+func (x *RecipeModelRef) GetHub() string {
+	if x != nil {
+		return x.Hub
+	}
+	return ""
+}
+
+// SetHub sets the hub field value
+func (x *RecipeModelRef) SetHub(v string) {
+	x.Hub = v
+}
+
+// GetRepo returns the repo field value
+func (x *RecipeModelRef) GetRepo() string {
+	if x != nil {
+		return x.Repo
+	}
+	return ""
+}
+
+// SetRepo sets the repo field value
+func (x *RecipeModelRef) SetRepo(v string) {
+	x.Repo = v
+}
+
+// GetQuantization returns the quantization field value
+func (x *RecipeModelRef) GetQuantization() string {
+	if x != nil {
+		return x.Quantization
+	}
+	return ""
+}
+
+// SetQuantization sets the quantization field value
+func (x *RecipeModelRef) SetQuantization(v string) {
+	x.Quantization = v
+}
+
+// GetFilename returns the filename field value
+func (x *RecipeModelRef) GetFilename() string {
+	if x != nil {
+		return x.Filename
+	}
+	return ""
+}
+
+// SetFilename sets the filename field value
+func (x *RecipeModelRef) SetFilename(v string) {
+	x.Filename = v
+}
+
+// RecipeParam is a record type
+type RecipeParam struct {
+	Name  string `json:"name,omitempty" cbor:"name,omitempty" mvep:"1,name"`
+	Value string `json:"value,omitempty" cbor:"value,omitempty" mvep:"2,value"`
+}
+
+// GetName returns the name field value
+func (x *RecipeParam) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// SetName sets the name field value
+func (x *RecipeParam) SetName(v string) {
+	x.Name = v
+}
+
+// GetValue returns the value field value
+func (x *RecipeParam) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+// SetValue sets the value field value
+func (x *RecipeParam) SetValue(v string) {
+	x.Value = v
+}
+
+// RecipeRuntimeRef is a record type
+type RecipeRuntimeRef struct {
+	Id          string `json:"id,omitempty" cbor:"id,omitempty" mvep:"1,id"`
+	MinRevision int32  `json:"minRevision,omitempty" cbor:"minRevision,omitempty" mvep:"2,minRevision"`
+	Version     string `json:"version,omitempty" cbor:"version,omitempty" mvep:"3,version"`
+	Backend     string `json:"backend,omitempty" cbor:"backend,omitempty" mvep:"4,backend"`
+}
+
+// GetId returns the id field value
+func (x *RecipeRuntimeRef) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+// SetId sets the id field value
+func (x *RecipeRuntimeRef) SetId(v string) {
+	x.Id = v
+}
+
+// GetMinRevision returns the minRevision field value
+func (x *RecipeRuntimeRef) GetMinRevision() int32 {
+	if x != nil {
+		return x.MinRevision
+	}
+	return 0
+}
+
+// SetMinRevision sets the minRevision field value
+func (x *RecipeRuntimeRef) SetMinRevision(v int32) {
+	x.MinRevision = v
+}
+
+// GetVersion returns the version field value
+func (x *RecipeRuntimeRef) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+// SetVersion sets the version field value
+func (x *RecipeRuntimeRef) SetVersion(v string) {
+	x.Version = v
+}
+
+// GetBackend returns the backend field value
+func (x *RecipeRuntimeRef) GetBackend() string {
+	if x != nil {
+		return x.Backend
+	}
+	return ""
+}
+
+// SetBackend sets the backend field value
+func (x *RecipeRuntimeRef) SetBackend(v string) {
+	x.Backend = v
+}
+
 // GetHubIndexCmd is a command request
 type GetHubIndexCmd struct {
 }
