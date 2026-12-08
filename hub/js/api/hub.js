@@ -131,6 +131,8 @@ export const hubns = (() => {
       this.sha256 = data.sha256 ?? '';
       /** @type {number} */
       this.sizeBytes = data.sizeBytes ?? 0;
+      /** @type {string} */
+      this.publisher = data.publisher ?? '';
     }
 
     /**
@@ -173,6 +175,9 @@ export const hubns = (() => {
       if (message.sizeBytes != null && Object.prototype.hasOwnProperty.call(message, 'sizeBytes'))
         if (typeof message.sizeBytes !== 'number')
           return 'sizeBytes: number expected';
+      if (message.publisher != null && Object.prototype.hasOwnProperty.call(message, 'publisher'))
+        if (typeof message.publisher !== 'string')
+          return 'publisher: string expected';
       return null;
     }
 
@@ -207,6 +212,8 @@ export const hubns = (() => {
         instance.sha256 = String(obj.sha256);
       if (obj.sizeBytes != null)
         instance.sizeBytes = Number(obj.sizeBytes);
+      if (obj.publisher != null)
+        instance.publisher = String(obj.publisher);
       return instance;
     }
 
@@ -227,6 +234,7 @@ export const hubns = (() => {
         document: message.document,
         sha256: message.sha256,
         sizeBytes: message.sizeBytes,
+        publisher: message.publisher,
       };
     }
 
@@ -1201,6 +1209,8 @@ export const hubns = (() => {
       this.benchmarks = data.benchmarks ?? [];
       /** @type {string} */
       this.notes = data.notes ?? '';
+      /** @type {string} */
+      this.publisher = data.publisher ?? '';
     }
 
     /**
@@ -1268,6 +1278,9 @@ export const hubns = (() => {
       if (message.notes != null && Object.prototype.hasOwnProperty.call(message, 'notes'))
         if (typeof message.notes !== 'string')
           return 'notes: string expected';
+      if (message.publisher != null && Object.prototype.hasOwnProperty.call(message, 'publisher'))
+        if (typeof message.publisher !== 'string')
+          return 'publisher: string expected';
       return null;
     }
 
@@ -1319,6 +1332,8 @@ export const hubns = (() => {
       }
       if (obj.notes != null)
         instance.notes = String(obj.notes);
+      if (obj.publisher != null)
+        instance.publisher = String(obj.publisher);
       return instance;
     }
 
@@ -1343,6 +1358,7 @@ export const hubns = (() => {
         targets: message.targets ? message.targets.map(item => ns.Platform.toObject(item)) : [],
         benchmarks: message.benchmarks ? message.benchmarks.map(item => ns.RecipeBenchmark.toObject(item)) : [],
         notes: message.notes,
+        publisher: message.publisher,
       };
     }
 

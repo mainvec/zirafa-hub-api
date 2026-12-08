@@ -238,8 +238,59 @@ func VerifyDocument(entry *api.CollectionEntry, docBytes []byte) error {
 	return nil
 }
 
+// ValidPublisherSlug reports whether s is a canonical lowercase publisher slug
+// matching ^[a-z0-9][a-z0-9._-]*$ (1..64 chars).
+func ValidPublisherSlug(s string) bool {
+	if len(s) == 0 || len(s) > 64 {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		isAlphaNum := (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
+		if i == 0 && !isAlphaNum {
+			return false
+		}
+		if !isAlphaNum && c != '.' && c != '_' && c != '-' {
+			return false
+		}
+	}
+	return true
+}
+
+// VerifyRuntimeDocument verifies a runtime definition's SHA-256 and byte size against
+// its verified CollectionEntry and enforces ID, revision, and publisher agreement.
+func VerifyRuntimeDocument(entry *api.CollectionEntry, docBytes []byte) error {
+	if err := VerifyDocument(entry, docBytes); err != nil {
+		return err
+	}
+	var hdr struct {
+		ID        string `json:"id"`
+		Revision  int32  `json:"revision"`
+		Publisher string `json:"publisher"`
+	}
+	if err := json.Unmarshal(docBytes, &hdr); err != nil {
+		return fmt.Errorf("%w: decode runtime header: %v", ErrInvalidSchema, err)
+	}
+	if hdr.ID != entry.Id {
+		return fmt.Errorf("%w: runtime id %q does not match collection entry id %q", ErrInvalidSchema, hdr.ID, entry.Id)
+	}
+	if hdr.Revision < 0 {
+		return fmt.Errorf("%w: runtime %q negative revision %d", ErrInvalidSchema, hdr.ID, hdr.Revision)
+	}
+	if hdr.Revision > 0 && entry.Revision > 0 && hdr.Revision != entry.Revision {
+		return fmt.Errorf("%w: runtime revision %d does not match collection entry revision %d", ErrInvalidSchema, hdr.Revision, entry.Revision)
+	}
+	if hdr.Publisher != "" && !ValidPublisherSlug(hdr.Publisher) {
+		return fmt.Errorf("%w: runtime %q invalid publisher %q", ErrInvalidSchema, hdr.ID, hdr.Publisher)
+	}
+	if (entry.Publisher != "" || hdr.Publisher != "") && hdr.Publisher != entry.Publisher {
+		return fmt.Errorf("%w: runtime publisher %q does not match collection entry publisher %q", ErrInvalidSchema, hdr.Publisher, entry.Publisher)
+	}
+	return nil
+}
+
 // VerifyRecipeDocument verifies a recipe document against its verified CollectionEntry,
-// strictly decodes it, checks ID/revision agreement, and validates all required fields
+// strictly decodes it, checks ID/revision/publisher agreement, and validates all required fields
 // including targets and structured tested-hardware benchmarks.
 func VerifyRecipeDocument(entry *api.CollectionEntry, docBytes []byte) (*api.Recipe, error) {
 	if err := VerifyDocument(entry, docBytes); err != nil {
@@ -258,6 +309,9 @@ func VerifyRecipeDocument(entry *api.CollectionEntry, docBytes []byte) (*api.Rec
 	if entry.Revision > 0 && rec.Revision != entry.Revision {
 		return nil, fmt.Errorf("%w: recipe revision %d does not match collection entry revision %d", ErrInvalidSchema, rec.Revision, entry.Revision)
 	}
+	if (entry.Publisher != "" || rec.Publisher != "") && rec.Publisher != entry.Publisher {
+		return nil, fmt.Errorf("%w: recipe publisher %q does not match collection entry publisher %q", ErrInvalidSchema, rec.Publisher, entry.Publisher)
+	}
 	return &rec, nil
 }
 
@@ -271,6 +325,9 @@ func ValidateRecipe(rec *api.Recipe) error {
 	}
 	if rec.Revision <= 0 {
 		return fmt.Errorf("%w: recipe %q revision must be > 0", ErrInvalidSchema, rec.Id)
+	}
+	if rec.Publisher != "" && !ValidPublisherSlug(rec.Publisher) {
+		return fmt.Errorf("%w: recipe %q invalid publisher %q", ErrInvalidSchema, rec.Id, rec.Publisher)
 	}
 	if strings.TrimSpace(rec.Title) == "" {
 		return fmt.Errorf("%w: recipe %q missing title", ErrInvalidSchema, rec.Id)
@@ -547,6 +604,9 @@ func validateCollection(col *api.Collection, wantKind string) error {
 		}
 		if e.SizeBytes < 0 {
 			return fmt.Errorf("%w: negative entry size for %q", ErrInvalidSchema, e.Id)
+		}
+		if e.Publisher != "" && !ValidPublisherSlug(e.Publisher) {
+			return fmt.Errorf("%w: invalid publisher %q for %q", ErrInvalidSchema, e.Publisher, e.Id)
 		}
 	}
 	return nil

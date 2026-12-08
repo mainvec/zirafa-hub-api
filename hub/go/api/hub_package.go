@@ -190,6 +190,13 @@ var pkgDesc = mvep.PackageDesc{
 					Tags: nil,
 					Ptr:  func(r any) any { return &r.(*CollectionEntry).SizeBytes },
 				},
+				{
+					Name: "publisher", Alias: "", Desc: "Stable publisher slug (e.g. zirafa, peonist-ai)",
+					Fnum: 10, Type: mvep.FieldString,
+					Repeated: false, Required: false,
+					Tags: nil,
+					Ptr:  func(r any) any { return &r.(*CollectionEntry).Publisher },
+				},
 			},
 		},
 		{
@@ -713,6 +720,13 @@ var pkgDesc = mvep.PackageDesc{
 					Repeated: false, Required: false,
 					Tags: nil,
 					Ptr:  func(r any) any { return &r.(*Recipe).Notes },
+				},
+				{
+					Name: "publisher", Alias: "", Desc: "Stable publisher slug (e.g. zirafa, peonist-ai)",
+					Fnum: 14, Type: mvep.FieldString,
+					Repeated: false, Required: false,
+					Tags: nil,
+					Ptr:  func(r any) any { return &r.(*Recipe).Publisher },
 				},
 			},
 		},

@@ -59,6 +59,7 @@ type CollectionEntry struct {
 	Document         string      `json:"document,omitempty" cbor:"document,omitempty" mvep:"7,document"`
 	Sha256           string      `json:"sha256,omitempty" cbor:"sha256,omitempty" mvep:"8,sha256"`
 	SizeBytes        int64       `json:"sizeBytes,omitempty" cbor:"sizeBytes,omitempty" mvep:"9,sizeBytes"`
+	Publisher        string      `json:"publisher,omitempty" cbor:"publisher,omitempty" mvep:"10,publisher"`
 }
 
 // GetId returns the id field value
@@ -176,6 +177,19 @@ func (x *CollectionEntry) GetSizeBytes() int64 {
 // SetSizeBytes sets the sizeBytes field value
 func (x *CollectionEntry) SetSizeBytes(v int64) {
 	x.SizeBytes = v
+}
+
+// GetPublisher returns the publisher field value
+func (x *CollectionEntry) GetPublisher() string {
+	if x != nil {
+		return x.Publisher
+	}
+	return ""
+}
+
+// SetPublisher sets the publisher field value
+func (x *CollectionEntry) SetPublisher(v string) {
+	x.Publisher = v
 }
 
 // CollectionRef is a record type
@@ -981,6 +995,7 @@ type Recipe struct {
 	Targets     []*Platform        `json:"targets,omitempty" cbor:"targets,omitempty" mvep:"11,targets"`
 	Benchmarks  []*RecipeBenchmark `json:"benchmarks,omitempty" cbor:"benchmarks,omitempty" mvep:"12,benchmarks"`
 	Notes       string             `json:"notes,omitempty" cbor:"notes,omitempty" mvep:"13,notes"`
+	Publisher   string             `json:"publisher,omitempty" cbor:"publisher,omitempty" mvep:"14,publisher"`
 }
 
 // GetId returns the id field value
@@ -1150,6 +1165,19 @@ func (x *Recipe) GetNotes() string {
 // SetNotes sets the notes field value
 func (x *Recipe) SetNotes(v string) {
 	x.Notes = v
+}
+
+// GetPublisher returns the publisher field value
+func (x *Recipe) GetPublisher() string {
+	if x != nil {
+		return x.Publisher
+	}
+	return ""
+}
+
+// SetPublisher sets the publisher field value
+func (x *Recipe) SetPublisher(v string) {
+	x.Publisher = v
 }
 
 // RecipeBenchmark is a record type

@@ -195,6 +195,12 @@
           "type": "int64",
           "title": "Size (bytes)",
           "desc": "Exact byte length of the document"
+        },
+        "publisher": {
+          "fnum": 10,
+          "type": "string",
+          "title": "Publisher",
+          "desc": "Stable publisher slug (e.g. zirafa, peonist-ai)"
         }
       }
     },
@@ -821,6 +827,12 @@
           "type": "string",
           "title": "Notes",
           "desc": "Optional usage or tuning notes for end users"
+        },
+        "publisher": {
+          "fnum": 14,
+          "type": "string",
+          "title": "Publisher",
+          "desc": "Stable publisher slug (e.g. zirafa, peonist-ai)"
         }
       }
     }

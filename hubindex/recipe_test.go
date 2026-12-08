@@ -15,6 +15,7 @@ func sampleRecipe() *api.Recipe {
 	return &api.Recipe{
 		Id:          "qwen3-8b-llamacpp-fast",
 		Revision:    1,
+		Publisher:   "zirafa",
 		Title:       "Qwen 3 8B on llama.cpp (Balanced)",
 		Description: "General chat and coding with 32K context and Q8_0 KV cache",
 		Modality:    "chat",
@@ -92,6 +93,7 @@ func entryForDoc(t *testing.T, id string, rev int32, raw []byte) *api.Collection
 	return &api.CollectionEntry{
 		Id:        id,
 		Revision:  rev,
+		Publisher: "zirafa",
 		Title:     "Test Recipe",
 		Document:  "recipes/" + id + "/1.json",
 		Sha256:    hex.EncodeToString(sum[:]),
@@ -164,6 +166,7 @@ func TestVerifyRecipeDocumentRejectsInvalid(t *testing.T) {
 		{"missing model ref", func(r *api.Recipe) { r.Model = nil }},
 		{"missing runtime id", func(r *api.Recipe) { r.Runtime.Id = "" }},
 		{"empty param name", func(r *api.Recipe) { r.Params = []*api.RecipeParam{{Name: "", Value: "1"}} }},
+		{"invalid publisher slug", func(r *api.Recipe) { r.Publisher = "Bad Publisher!" }},
 	}
 
 	for _, tc := range cases {
@@ -176,5 +179,41 @@ func TestVerifyRecipeDocumentRejectsInvalid(t *testing.T) {
 				t.Fatalf("err = %v, want ErrInvalidSchema", err)
 			}
 		})
+	}
+
+	t.Run("publisher mismatch", func(t *testing.T) {
+		badEntry := entryForDoc(t, base.Id, base.Revision, baseRaw)
+		badEntry.Publisher = "peonist-ai"
+		if _, err := hubindex.VerifyRecipeDocument(badEntry, baseRaw); !errors.Is(err, hubindex.ErrInvalidSchema) {
+			t.Fatalf("err = %v, want ErrInvalidSchema", err)
+		}
+	})
+}
+
+func TestVerifyRuntimeDocument(t *testing.T) {
+	raw := []byte(`{"id":"llamacpp","revision":2,"publisher":"zirafa","server_binary":"llama-server"}`)
+	entry := entryForDoc(t, "llamacpp", 2, raw)
+	entry.Document = "runtimes/llamacpp/2.json"
+
+	if err := hubindex.VerifyRuntimeDocument(entry, raw); err != nil {
+		t.Fatalf("VerifyRuntimeDocument(valid) error = %v", err)
+	}
+
+	badRev := entryForDoc(t, "llamacpp", 3, raw)
+	if err := hubindex.VerifyRuntimeDocument(badRev, raw); !errors.Is(err, hubindex.ErrInvalidSchema) {
+		t.Fatalf("revision mismatch err = %v, want ErrInvalidSchema", err)
+	}
+
+	badPub := entryForDoc(t, "llamacpp", 2, raw)
+	badPub.Publisher = "other"
+	if err := hubindex.VerifyRuntimeDocument(badPub, raw); !errors.Is(err, hubindex.ErrInvalidSchema) {
+		t.Fatalf("publisher mismatch err = %v, want ErrInvalidSchema", err)
+	}
+
+	badSlugRaw := []byte(`{"id":"llamacpp","revision":2,"publisher":"INVALID SLUG"}`)
+	badSlugEntry := entryForDoc(t, "llamacpp", 2, badSlugRaw)
+	badSlugEntry.Publisher = "INVALID SLUG"
+	if err := hubindex.VerifyRuntimeDocument(badSlugEntry, badSlugRaw); !errors.Is(err, hubindex.ErrInvalidSchema) {
+		t.Fatalf("invalid publisher slug err = %v, want ErrInvalidSchema", err)
 	}
 }

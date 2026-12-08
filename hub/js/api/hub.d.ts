@@ -40,6 +40,7 @@ export declare namespace hubns {
     document?: string;
     sha256?: string;
     sizeBytes?: number;
+    publisher?: string;
   }
 
   /** CollectionEntry record type.
@@ -57,6 +58,7 @@ export declare namespace hubns {
     public document?: string;
     public sha256?: string;
     public sizeBytes?: number;
+    public publisher?: string;
     public static verify(message: { [k: string]: any }): string | null;
     public static fromObject(object: { [k: string]: any }): CollectionEntry;
     public static toObject(message: CollectionEntry): { [k: string]: any };
@@ -314,6 +316,7 @@ export declare namespace hubns {
     targets?: Platform[];
     benchmarks?: RecipeBenchmark[];
     notes?: string;
+    publisher?: string;
   }
 
   /** Recipe record type.
@@ -335,6 +338,7 @@ export declare namespace hubns {
     public targets?: Platform[];
     public benchmarks?: RecipeBenchmark[];
     public notes?: string;
+    public publisher?: string;
     public static verify(message: { [k: string]: any }): string | null;
     public static fromObject(object: { [k: string]: any }): Recipe;
     public static toObject(message: Recipe): { [k: string]: any };
