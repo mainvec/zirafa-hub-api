@@ -238,9 +238,9 @@ func VerifyDocument(entry *api.CollectionEntry, docBytes []byte) error {
 	return nil
 }
 
-// ValidPublisherSlug reports whether s is a canonical lowercase publisher slug
+// ValidSlug reports whether s is a canonical lowercase slug
 // matching ^[a-z0-9][a-z0-9._-]*$ (1..64 chars).
-func ValidPublisherSlug(s string) bool {
+func ValidSlug(s string) bool {
 	if len(s) == 0 || len(s) > 64 {
 		return false
 	}
@@ -255,6 +255,12 @@ func ValidPublisherSlug(s string) bool {
 		}
 	}
 	return true
+}
+
+// ValidPublisherSlug reports whether s is a canonical lowercase publisher slug
+// matching ^[a-z0-9][a-z0-9._-]*$ (1..64 chars).
+func ValidPublisherSlug(s string) bool {
+	return ValidSlug(s)
 }
 
 // VerifyRuntimeDocument verifies a runtime definition's SHA-256 and byte size against
@@ -335,8 +341,8 @@ func ValidateRecipe(rec *api.Recipe) error {
 	if strings.TrimSpace(rec.Description) == "" {
 		return fmt.Errorf("%w: recipe %q missing description", ErrInvalidSchema, rec.Id)
 	}
-	if rec.Modality != "" && rec.Modality != "chat" && rec.Modality != "vision" && rec.Modality != "embeddings" {
-		return fmt.Errorf("%w: recipe %q unsupported modality %q", ErrInvalidSchema, rec.Id, rec.Modality)
+	if rec.Modality != "" && !ValidSlug(rec.Modality) {
+		return fmt.Errorf("%w: recipe %q invalid modality %q", ErrInvalidSchema, rec.Id, rec.Modality)
 	}
 	if rec.Model == nil {
 		return fmt.Errorf("%w: recipe %q missing model reference", ErrInvalidSchema, rec.Id)
@@ -532,6 +538,9 @@ func validateModelCatalogue(cat *api.ModelCatalogue) error {
 		if strings.TrimSpace(f.Name) == "" {
 			return fmt.Errorf("%w: family %q missing name", ErrInvalidSchema, f.Id)
 		}
+		if f.Modality != "" && !ValidSlug(f.Modality) {
+			return fmt.Errorf("%w: family %q invalid modality %q", ErrInvalidSchema, f.Id, f.Modality)
+		}
 		if f.QualityTier < 1 || f.QualityTier > 5 {
 			return fmt.Errorf("%w: family %q qualityTier %d out of range [1,5]", ErrInvalidSchema, f.Id, f.QualityTier)
 		}
@@ -552,8 +561,8 @@ func validateModelCatalogue(cat *api.ModelCatalogue) error {
 				return fmt.Errorf("%w: duplicate variant id %q", ErrInvalidSchema, v.Id)
 			}
 			seenVariants[v.Id] = struct{}{}
-			if v.Format != "gguf" && v.Format != "mlx" {
-				return fmt.Errorf("%w: variant %q unsupported format %q", ErrInvalidSchema, v.Id, v.Format)
+			if !ValidSlug(v.Format) {
+				return fmt.Errorf("%w: variant %q invalid format %q", ErrInvalidSchema, v.Id, v.Format)
 			}
 			if v.SizeBytes <= 0 {
 				return fmt.Errorf("%w: variant %q sizeBytes must be > 0", ErrInvalidSchema, v.Id)
@@ -607,6 +616,11 @@ func validateCollection(col *api.Collection, wantKind string) error {
 		}
 		if e.Publisher != "" && !ValidPublisherSlug(e.Publisher) {
 			return fmt.Errorf("%w: invalid publisher %q for %q", ErrInvalidSchema, e.Publisher, e.Id)
+		}
+		for _, m := range e.Modalities {
+			if !ValidSlug(m) {
+				return fmt.Errorf("%w: invalid modality %q for %q", ErrInvalidSchema, m, e.Id)
+			}
 		}
 	}
 	return nil

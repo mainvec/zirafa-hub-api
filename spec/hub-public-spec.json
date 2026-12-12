@@ -201,6 +201,13 @@
           "type": "string",
           "title": "Publisher",
           "desc": "Stable publisher slug (e.g. zirafa, peonist-ai)"
+        },
+        "modalities": {
+          "fnum": 11,
+          "type": "string",
+          "repeated": true,
+          "title": "Modalities",
+          "desc": "Supported model modalities for client-side filtering (e.g. chat, embeddings, rerank, decision, stt, tts, image)"
         }
       }
     },
@@ -271,7 +278,7 @@
           "fnum": 1,
           "type": "string",
           "title": "Role",
-          "desc": "File role: weights, mmproj, or config"
+          "desc": "File role: weights, mmproj, config, vae, text_encoder, clip, draft, voice, or lora"
         },
         "filename": {
           "fnum": 2,
@@ -314,7 +321,7 @@
           "fnum": 2,
           "type": "string",
           "title": "Format",
-          "desc": "Weight format: gguf or mlx"
+          "desc": "Weight format slug (e.g. gguf, mlx, safetensors, litertlm, ggml, onnx)"
         },
         "quantization": {
           "fnum": 3,
@@ -413,7 +420,7 @@
           "fnum": 5,
           "type": "string",
           "title": "Modality",
-          "desc": "Model modality: chat or embeddings"
+          "desc": "Model modality: chat, vision, embeddings, rerank, decision, stt, tts, or image"
         },
         "architecture": {
           "fnum": 6,
@@ -450,7 +457,7 @@
           "type": "string",
           "repeated": true,
           "title": "Capabilities",
-          "desc": "Capability tags: chat, coder, vision, reasoning, tools, embeddings"
+          "desc": "Capability tags: chat, coder, vision, reasoning, tools, embeddings, rerank, decision, noul, choice, score, box, stt, tts, image, image_edit"
         },
         "license": {
           "fnum": 12,
@@ -477,7 +484,21 @@
           "$ref": "#/recordsDefs/ModelVariant",
           "repeated": true,
           "title": "Variants",
-          "desc": "Downloadable GGUF and MLX builds of this family"
+          "desc": "Downloadable builds of this family"
+        },
+        "embeddingDimensions": {
+          "fnum": 16,
+          "type": "int32",
+          "title": "Embedding Dimensions",
+          "desc": "Optional output vector dimensionality for embedding models (e.g. 768, 1024)"
+        },
+        "defaultRuntimeParams": {
+          "fnum": 17,
+          "type": "recRef",
+          "$ref": "#/recordsDefs/RecipeParam",
+          "repeated": true,
+          "title": "Default Runtime Params",
+          "desc": "Optional model-specific serving defaults (e.g. pooling mode)"
         }
       }
     },
@@ -769,7 +790,7 @@
           "fnum": 5,
           "type": "string",
           "title": "Modality",
-          "desc": "Primary modality: chat, vision, or embeddings (default chat)"
+          "desc": "Primary modality: chat, vision, embeddings, rerank, decision, stt, tts, or image (default chat)"
         },
         "tags": {
           "fnum": 6,

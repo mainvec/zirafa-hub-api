@@ -117,6 +117,21 @@ func TestVerifyRecipeDocumentValid(t *testing.T) {
 	if got.Id != rec.Id || len(got.Benchmarks) != 2 || got.Benchmarks[0].Hardware.MachineLabel != "MacBook Pro M3 Pro 18 GB" {
 		t.Fatalf("unexpected decoded recipe: %+v", got)
 	}
+
+	// Verify extended canonical modalities under schemaVersion 1.
+	for _, mod := range []string{"embeddings", "rerank", "decision", "stt", "tts", "image"} {
+		r := sampleRecipe()
+		r.Modality = mod
+		b, err := json.MarshalIndent(r, "", "  ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		e := entryForDoc(t, r.Id, r.Revision, b)
+		e.Modalities = []string{mod}
+		if _, err := hubindex.VerifyRecipeDocument(e, b); err != nil {
+			t.Fatalf("VerifyRecipeDocument(modality=%q) error = %v", mod, err)
+		}
+	}
 }
 
 func TestVerifyRecipeDocumentRejectsInvalid(t *testing.T) {
@@ -167,6 +182,7 @@ func TestVerifyRecipeDocumentRejectsInvalid(t *testing.T) {
 		{"missing runtime id", func(r *api.Recipe) { r.Runtime.Id = "" }},
 		{"empty param name", func(r *api.Recipe) { r.Params = []*api.RecipeParam{{Name: "", Value: "1"}} }},
 		{"invalid publisher slug", func(r *api.Recipe) { r.Publisher = "Bad Publisher!" }},
+		{"invalid modality slug", func(r *api.Recipe) { r.Modality = "Bad Modality!" }},
 	}
 
 	for _, tc := range cases {
