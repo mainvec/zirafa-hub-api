@@ -197,6 +197,13 @@ var pkgDesc = mvep.PackageDesc{
 					Tags: nil,
 					Ptr:  func(r any) any { return &r.(*CollectionEntry).Publisher },
 				},
+				{
+					Name: "modalities", Alias: "", Desc: "Supported model modalities for client-side filtering (e.g. chat, embeddings, rerank, decision, stt, tts, image)",
+					Fnum: 11, Type: mvep.FieldString,
+					Repeated: true, Required: false,
+					Tags: nil,
+					Ptr:  func(r any) any { return &r.(*CollectionEntry).Modalities },
+				},
 			},
 		},
 		{
@@ -365,7 +372,7 @@ var pkgDesc = mvep.PackageDesc{
 					Ptr:  func(r any) any { return &r.(*ModelFamily).Description },
 				},
 				{
-					Name: "modality", Alias: "", Desc: "Model modality: chat or embeddings",
+					Name: "modality", Alias: "", Desc: "Model modality: chat, vision, embeddings, rerank, decision, stt, tts, or image",
 					Fnum: 5, Type: mvep.FieldString,
 					Repeated: false, Required: false,
 					Tags: nil,
@@ -407,7 +414,7 @@ var pkgDesc = mvep.PackageDesc{
 					Ptr:  func(r any) any { return &r.(*ModelFamily).QualityScore },
 				},
 				{
-					Name: "capabilities", Alias: "", Desc: "Capability tags: chat, coder, vision, reasoning, tools, embeddings",
+					Name: "capabilities", Alias: "", Desc: "Capability tags: chat, coder, vision, reasoning, tools, embeddings, rerank, decision, noul, choice, score, box, stt, tts, image, image_edit",
 					Fnum: 11, Type: mvep.FieldString,
 					Repeated: true, Required: false,
 					Tags: nil,
@@ -436,12 +443,27 @@ var pkgDesc = mvep.PackageDesc{
 					Ref:  &mvep.RecordDesc{Name: "KVGeometry"},
 				},
 				{
-					Name: "variants", Alias: "", Desc: "Downloadable GGUF and MLX builds of this family",
+					Name: "variants", Alias: "", Desc: "Downloadable builds of this family",
 					Fnum: 15, Type: mvep.FieldRecord,
 					Repeated: true, Required: false,
 					Tags: nil,
 					Ptr:  func(r any) any { return &r.(*ModelFamily).Variants },
 					Ref:  &mvep.RecordDesc{Name: "ModelVariant"},
+				},
+				{
+					Name: "embeddingDimensions", Alias: "", Desc: "Optional output vector dimensionality for embedding models (e.g. 768, 1024)",
+					Fnum: 16, Type: mvep.FieldInt32,
+					Repeated: false, Required: false,
+					Tags: nil,
+					Ptr:  func(r any) any { return &r.(*ModelFamily).EmbeddingDimensions },
+				},
+				{
+					Name: "defaultRuntimeParams", Alias: "", Desc: "Optional model-specific serving defaults (e.g. pooling mode)",
+					Fnum: 17, Type: mvep.FieldRecord,
+					Repeated: true, Required: false,
+					Tags: nil,
+					Ptr:  func(r any) any { return &r.(*ModelFamily).DefaultRuntimeParams },
+					Ref:  &mvep.RecordDesc{Name: "RecipeParam"},
 				},
 			},
 		},
@@ -449,7 +471,7 @@ var pkgDesc = mvep.PackageDesc{
 			Name: "ModelPart",
 			Fields: []mvep.FieldDesc{
 				{
-					Name: "role", Alias: "", Desc: "File role: weights, mmproj, or config",
+					Name: "role", Alias: "", Desc: "File role: weights, mmproj, config, vae, text_encoder, clip, draft, voice, or lora",
 					Fnum: 1, Type: mvep.FieldString,
 					Repeated: false, Required: false,
 					Tags: nil,
@@ -496,7 +518,7 @@ var pkgDesc = mvep.PackageDesc{
 					Ptr:  func(r any) any { return &r.(*ModelVariant).Id },
 				},
 				{
-					Name: "format", Alias: "", Desc: "Weight format: gguf or mlx",
+					Name: "format", Alias: "", Desc: "Weight format slug (e.g. gguf, mlx, safetensors, litertlm, ggml, onnx)",
 					Fnum: 2, Type: mvep.FieldString,
 					Repeated: false, Required: false,
 					Tags: nil,
@@ -654,7 +676,7 @@ var pkgDesc = mvep.PackageDesc{
 					Ptr:  func(r any) any { return &r.(*Recipe).Description },
 				},
 				{
-					Name: "modality", Alias: "", Desc: "Primary modality: chat, vision, or embeddings (default chat)",
+					Name: "modality", Alias: "", Desc: "Primary modality: chat, vision, embeddings, rerank, decision, stt, tts, or image (default chat)",
 					Fnum: 5, Type: mvep.FieldString,
 					Repeated: false, Required: false,
 					Tags: nil,

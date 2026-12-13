@@ -133,6 +133,8 @@ export const hubns = (() => {
       this.sizeBytes = data.sizeBytes ?? 0;
       /** @type {string} */
       this.publisher = data.publisher ?? '';
+      /** @type {Array.<string>} */
+      this.modalities = data.modalities ?? [];
     }
 
     /**
@@ -178,6 +180,10 @@ export const hubns = (() => {
       if (message.publisher != null && Object.prototype.hasOwnProperty.call(message, 'publisher'))
         if (typeof message.publisher !== 'string')
           return 'publisher: string expected';
+      if (message.modalities != null && Object.prototype.hasOwnProperty.call(message, 'modalities')) {
+        if (!Array.isArray(message.modalities))
+          return 'modalities: array expected';
+      }
       return null;
     }
 
@@ -214,6 +220,11 @@ export const hubns = (() => {
         instance.sizeBytes = Number(obj.sizeBytes);
       if (obj.publisher != null)
         instance.publisher = String(obj.publisher);
+      if (obj.modalities) {
+        if (!Array.isArray(obj.modalities))
+          throw TypeError('.CollectionEntry.modalities: array expected');
+        instance.modalities = [...obj.modalities];
+      }
       return instance;
     }
 
@@ -235,6 +246,7 @@ export const hubns = (() => {
         sha256: message.sha256,
         sizeBytes: message.sizeBytes,
         publisher: message.publisher,
+        modalities: message.modalities ?? [],
       };
     }
 
@@ -660,6 +672,10 @@ export const hubns = (() => {
       this.kv = data.kv ?? null;
       /** @type {Array.<ModelVariant>} */
       this.variants = data.variants ?? [];
+      /** @type {number} */
+      this.embeddingDimensions = data.embeddingDimensions ?? 0;
+      /** @type {Array.<RecipeParam>} */
+      this.defaultRuntimeParams = data.defaultRuntimeParams ?? [];
     }
 
     /**
@@ -722,6 +738,17 @@ export const hubns = (() => {
           if (err) return 'variants.' + i + ': ' + err;
         }
       }
+      if (message.embeddingDimensions != null && Object.prototype.hasOwnProperty.call(message, 'embeddingDimensions'))
+        if (typeof message.embeddingDimensions !== 'number')
+          return 'embeddingDimensions: number expected';
+      if (message.defaultRuntimeParams != null && Object.prototype.hasOwnProperty.call(message, 'defaultRuntimeParams')) {
+        if (!Array.isArray(message.defaultRuntimeParams))
+          return 'defaultRuntimeParams: array expected';
+        for (let i = 0; i < message.defaultRuntimeParams.length; ++i) {
+          const err = ns.RecipeParam.verify(message.defaultRuntimeParams[i]);
+          if (err) return 'defaultRuntimeParams.' + i + ': ' + err;
+        }
+      }
       return null;
     }
 
@@ -771,6 +798,13 @@ export const hubns = (() => {
           throw TypeError('.ModelFamily.variants: array expected');
         instance.variants = obj.variants.map(item => ns.ModelVariant.fromObject(item));
       }
+      if (obj.embeddingDimensions != null)
+        instance.embeddingDimensions = Number(obj.embeddingDimensions);
+      if (obj.defaultRuntimeParams) {
+        if (!Array.isArray(obj.defaultRuntimeParams))
+          throw TypeError('.ModelFamily.defaultRuntimeParams: array expected');
+        instance.defaultRuntimeParams = obj.defaultRuntimeParams.map(item => ns.RecipeParam.fromObject(item));
+      }
       return instance;
     }
 
@@ -797,6 +831,8 @@ export const hubns = (() => {
         runtimeNotes: message.runtimeNotes,
         kv: message.kv ? ns.KVGeometry.toObject(message.kv) : null,
         variants: message.variants ? message.variants.map(item => ns.ModelVariant.toObject(item)) : [],
+        embeddingDimensions: message.embeddingDimensions,
+        defaultRuntimeParams: message.defaultRuntimeParams ? message.defaultRuntimeParams.map(item => ns.RecipeParam.toObject(item)) : [],
       };
     }
 

@@ -41,6 +41,7 @@ export declare namespace hubns {
     sha256?: string;
     sizeBytes?: number;
     publisher?: string;
+    modalities?: string[];
   }
 
   /** CollectionEntry record type.
@@ -59,6 +60,7 @@ export declare namespace hubns {
     public sha256?: string;
     public sizeBytes?: number;
     public publisher?: string;
+    public modalities?: string[];
     public static verify(message: { [k: string]: any }): string | null;
     public static fromObject(object: { [k: string]: any }): CollectionEntry;
     public static toObject(message: CollectionEntry): { [k: string]: any };
@@ -178,6 +180,8 @@ export declare namespace hubns {
     runtimeNotes?: string;
     kv?: KVGeometry | null;
     variants?: ModelVariant[];
+    embeddingDimensions?: number;
+    defaultRuntimeParams?: RecipeParam[];
   }
 
   /** ModelFamily record type.
@@ -201,6 +205,8 @@ export declare namespace hubns {
     public runtimeNotes?: string;
     public kv?: KVGeometry | null;
     public variants?: ModelVariant[];
+    public embeddingDimensions?: number;
+    public defaultRuntimeParams?: RecipeParam[];
     public static verify(message: { [k: string]: any }): string | null;
     public static fromObject(object: { [k: string]: any }): ModelFamily;
     public static toObject(message: ModelFamily): { [k: string]: any };

@@ -169,14 +169,39 @@ func TestVerifyMLXMultiPartVariantAndValidationRules(t *testing.T) {
 		t.Fatalf("VerifyModelsCatalogue(mlx multi-part) error = %v", err)
 	}
 
-	// Reject unsupported format.
-	cat.Families[0].Variants[0].Format = "onnx"
-	badRaw, _ := json.MarshalIndent(cat, "", "  ")
-	badIdxRaw := sampleIndexBytes(t, badRaw, 1)
-	badSig, _ := hubindex.SignIndex(badIdxRaw, pub.KeyID, priv)
-	badIdx, _, _ := hubindex.VerifyIndex(badIdxRaw, badSig, []hubindex.PublicKey{pub})
-	if _, err := hubindex.VerifyModelsCatalogue(badIdx, badRaw); !errors.Is(err, hubindex.ErrInvalidSchema) {
-		t.Fatalf("VerifyModelsCatalogue(bad format) = %v, want ErrInvalidSchema", err)
+	// Accept forward-compatible lowercase format slugs under schemaVersion 1.
+	for _, fmtSlug := range []string{"safetensors", "litertlm", "ggml", "onnx"} {
+		cat.Families[0].Variants[0].Format = fmtSlug
+		raw, _ := json.MarshalIndent(cat, "", "  ")
+		idxRaw := sampleIndexBytes(t, raw, 1)
+		sig, _ := hubindex.SignIndex(idxRaw, pub.KeyID, priv)
+		vIdx, _, _ := hubindex.VerifyIndex(idxRaw, sig, []hubindex.PublicKey{pub})
+		if _, err := hubindex.VerifyModelsCatalogue(vIdx, raw); err != nil {
+			t.Fatalf("VerifyModelsCatalogue(format=%q) error = %v, want nil", fmtSlug, err)
+		}
+	}
+
+	// Reject malformed format slugs.
+	for _, badFmt := range []string{"", "ONNX", "bad format", "../gguf"} {
+		cat.Families[0].Variants[0].Format = badFmt
+		badRaw, _ := json.MarshalIndent(cat, "", "  ")
+		badIdxRaw := sampleIndexBytes(t, badRaw, 1)
+		badSig, _ := hubindex.SignIndex(badIdxRaw, pub.KeyID, priv)
+		badIdx, _, _ := hubindex.VerifyIndex(badIdxRaw, badSig, []hubindex.PublicKey{pub})
+		if _, err := hubindex.VerifyModelsCatalogue(badIdx, badRaw); !errors.Is(err, hubindex.ErrInvalidSchema) {
+			t.Fatalf("VerifyModelsCatalogue(bad format=%q) = %v, want ErrInvalidSchema", badFmt, err)
+		}
+	}
+	cat.Families[0].Variants[0].Format = "mlx"
+
+	// Reject malformed family modality slug.
+	cat.Families[0].Modality = "Bad Modality!"
+	badModRaw, _ := json.MarshalIndent(cat, "", "  ")
+	badModIdxRaw := sampleIndexBytes(t, badModRaw, 1)
+	badModSig, _ := hubindex.SignIndex(badModIdxRaw, pub.KeyID, priv)
+	badModIdx, _, _ := hubindex.VerifyIndex(badModIdxRaw, badModSig, []hubindex.PublicKey{pub})
+	if _, err := hubindex.VerifyModelsCatalogue(badModIdx, badModRaw); !errors.Is(err, hubindex.ErrInvalidSchema) {
+		t.Fatalf("VerifyModelsCatalogue(bad modality) = %v, want ErrInvalidSchema", err)
 	}
 }
 

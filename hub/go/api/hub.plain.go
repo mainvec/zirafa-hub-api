@@ -60,6 +60,7 @@ type CollectionEntry struct {
 	Sha256           string      `json:"sha256,omitempty" cbor:"sha256,omitempty" mvep:"8,sha256"`
 	SizeBytes        int64       `json:"sizeBytes,omitempty" cbor:"sizeBytes,omitempty" mvep:"9,sizeBytes"`
 	Publisher        string      `json:"publisher,omitempty" cbor:"publisher,omitempty" mvep:"10,publisher"`
+	Modalities       []string    `json:"modalities,omitempty" cbor:"modalities,omitempty" mvep:"11,modalities"`
 }
 
 // GetId returns the id field value
@@ -190,6 +191,19 @@ func (x *CollectionEntry) GetPublisher() string {
 // SetPublisher sets the publisher field value
 func (x *CollectionEntry) SetPublisher(v string) {
 	x.Publisher = v
+}
+
+// GetModalities returns the modalities field value
+func (x *CollectionEntry) GetModalities() []string {
+	if x != nil {
+		return x.Modalities
+	}
+	return nil
+}
+
+// SetModalities sets the modalities field value
+func (x *CollectionEntry) SetModalities(v []string) {
+	x.Modalities = v
 }
 
 // CollectionRef is a record type
@@ -434,21 +448,23 @@ func (x *ModelCatalogue) SetFamilies(v []*ModelFamily) {
 
 // ModelFamily is a record type
 type ModelFamily struct {
-	Id              string          `json:"id,omitempty" cbor:"id,omitempty" mvep:"1,id"`
-	Revision        int32           `json:"revision,omitempty" cbor:"revision,omitempty" mvep:"2,revision"`
-	Name            string          `json:"name,omitempty" cbor:"name,omitempty" mvep:"3,name"`
-	Description     string          `json:"description,omitempty" cbor:"description,omitempty" mvep:"4,description"`
-	Modality        string          `json:"modality,omitempty" cbor:"modality,omitempty" mvep:"5,modality"`
-	Architecture    string          `json:"architecture,omitempty" cbor:"architecture,omitempty" mvep:"6,architecture"`
-	ParameterCountB float64         `json:"parameterCountB,omitempty" cbor:"parameterCountB,omitempty" mvep:"7,parameterCountB"`
-	ContextLength   int32           `json:"contextLength,omitempty" cbor:"contextLength,omitempty" mvep:"8,contextLength"`
-	QualityTier     int32           `json:"qualityTier,omitempty" cbor:"qualityTier,omitempty" mvep:"9,qualityTier"`
-	QualityScore    int32           `json:"qualityScore,omitempty" cbor:"qualityScore,omitempty" mvep:"10,qualityScore"`
-	Capabilities    []string        `json:"capabilities,omitempty" cbor:"capabilities,omitempty" mvep:"11,capabilities"`
-	License         string          `json:"license,omitempty" cbor:"license,omitempty" mvep:"12,license"`
-	RuntimeNotes    string          `json:"runtimeNotes,omitempty" cbor:"runtimeNotes,omitempty" mvep:"13,runtimeNotes"`
-	Kv              *KVGeometry     `json:"kv,omitempty" cbor:"kv,omitempty" mvep:"14,kv"`
-	Variants        []*ModelVariant `json:"variants,omitempty" cbor:"variants,omitempty" mvep:"15,variants"`
+	Id                   string          `json:"id,omitempty" cbor:"id,omitempty" mvep:"1,id"`
+	Revision             int32           `json:"revision,omitempty" cbor:"revision,omitempty" mvep:"2,revision"`
+	Name                 string          `json:"name,omitempty" cbor:"name,omitempty" mvep:"3,name"`
+	Description          string          `json:"description,omitempty" cbor:"description,omitempty" mvep:"4,description"`
+	Modality             string          `json:"modality,omitempty" cbor:"modality,omitempty" mvep:"5,modality"`
+	Architecture         string          `json:"architecture,omitempty" cbor:"architecture,omitempty" mvep:"6,architecture"`
+	ParameterCountB      float64         `json:"parameterCountB,omitempty" cbor:"parameterCountB,omitempty" mvep:"7,parameterCountB"`
+	ContextLength        int32           `json:"contextLength,omitempty" cbor:"contextLength,omitempty" mvep:"8,contextLength"`
+	QualityTier          int32           `json:"qualityTier,omitempty" cbor:"qualityTier,omitempty" mvep:"9,qualityTier"`
+	QualityScore         int32           `json:"qualityScore,omitempty" cbor:"qualityScore,omitempty" mvep:"10,qualityScore"`
+	Capabilities         []string        `json:"capabilities,omitempty" cbor:"capabilities,omitempty" mvep:"11,capabilities"`
+	License              string          `json:"license,omitempty" cbor:"license,omitempty" mvep:"12,license"`
+	RuntimeNotes         string          `json:"runtimeNotes,omitempty" cbor:"runtimeNotes,omitempty" mvep:"13,runtimeNotes"`
+	Kv                   *KVGeometry     `json:"kv,omitempty" cbor:"kv,omitempty" mvep:"14,kv"`
+	Variants             []*ModelVariant `json:"variants,omitempty" cbor:"variants,omitempty" mvep:"15,variants"`
+	EmbeddingDimensions  int32           `json:"embeddingDimensions,omitempty" cbor:"embeddingDimensions,omitempty" mvep:"16,embeddingDimensions"`
+	DefaultRuntimeParams []*RecipeParam  `json:"defaultRuntimeParams,omitempty" cbor:"defaultRuntimeParams,omitempty" mvep:"17,defaultRuntimeParams"`
 }
 
 // GetId returns the id field value
@@ -644,6 +660,32 @@ func (x *ModelFamily) GetVariants() []*ModelVariant {
 // SetVariants sets the variants field value
 func (x *ModelFamily) SetVariants(v []*ModelVariant) {
 	x.Variants = v
+}
+
+// GetEmbeddingDimensions returns the embeddingDimensions field value
+func (x *ModelFamily) GetEmbeddingDimensions() int32 {
+	if x != nil {
+		return x.EmbeddingDimensions
+	}
+	return 0
+}
+
+// SetEmbeddingDimensions sets the embeddingDimensions field value
+func (x *ModelFamily) SetEmbeddingDimensions(v int32) {
+	x.EmbeddingDimensions = v
+}
+
+// GetDefaultRuntimeParams returns the defaultRuntimeParams field value
+func (x *ModelFamily) GetDefaultRuntimeParams() []*RecipeParam {
+	if x != nil {
+		return x.DefaultRuntimeParams
+	}
+	return nil
+}
+
+// SetDefaultRuntimeParams sets the defaultRuntimeParams field value
+func (x *ModelFamily) SetDefaultRuntimeParams(v []*RecipeParam) {
+	x.DefaultRuntimeParams = v
 }
 
 // ModelPart is a record type
